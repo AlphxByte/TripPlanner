@@ -1,4 +1,4 @@
-namespace TripPlanner.Models
+namespace TripPlanner.ViewModels
 {
     public class ErrorViewModel
     {

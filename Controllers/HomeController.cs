@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using TripPlanner.Models;
+using TripPlanner.ViewModels;
 
 namespace TripPlanner.Controllers
 {
