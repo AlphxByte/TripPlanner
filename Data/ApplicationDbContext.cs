@@ -12,6 +12,8 @@ namespace TripPlanner.Data
 
         }
 
+        public DbSet<Trip> Trips { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
