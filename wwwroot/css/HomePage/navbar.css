@@ -1,0 +1,122 @@
+﻿@import url('variables.css');
+
+.app-navbar {
+    font-family: var(--nav-font), 'Segoe UI', sans-serif;
+    background-color: #ffffff;
+    padding: 12px 24px;
+    border-bottom: 1px solid #e9edf2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+}
+
+.navbar-home-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #172033 !important;
+    transition: color 0.2s ease;
+}
+
+.navbar-collapse-button {
+    display: none;
+    position: relative;
+    color: #475569;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 10px 14px !important;
+    transition: color 0.2s ease;
+}
+
+.navbar-collapse-button:hover {
+    color: #2563eb;
+}
+
+.navbar-home-link:hover {
+    color: #2563eb !important;
+}
+
+.app-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #2563eb;
+    color: white;
+    border-radius: 9px;
+    font-size: 18px;
+}
+
+.app-navbar .navbar-link {
+    position: relative;
+    color: #475569;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 10px 14px !important;
+    transition: color 0.2s ease;
+}
+
+.app-navbar .navbar-link:hover {
+    color: #2563eb;
+}
+
+.app-navbar .navbar-link::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 14px;
+    width: 0;
+    height: 2px;
+    background: #2563eb;
+    border-radius: 2px;
+    transition: width 0.25s ease !important;
+}
+
+.app-navbar .navbar-link:hover::after {
+    width: calc(100% - 28px);
+}
+
+.navbar-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 576px) {
+    .app-navbar {
+        padding: 10px 16px;
+    }
+
+    .app-navbar .navbar-collapse {
+        padding-top: 12px;
+    }
+
+    .navbar-collapse-button {
+        display: block;
+    }
+
+    .app-navbar .navbar-link {
+        display: inline-block;
+        width: fit-content;
+        padding: 10px 4px !important;
+    }
+
+    .app-navbar .navbar-link::after {
+        left: 4px;
+    }
+
+    .app-navbar > .navbar-link::after {
+        display: none;
+    }
+
+    .app-navbar .navbar-link:hover::after {
+        width: calc(100% - 8px);
+    }
+
+    .navbar-account {
+        padding-top: 10px;
+        border-top: 1px solid #e9edf2;
+    }
+}

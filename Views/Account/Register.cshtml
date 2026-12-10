@@ -17,7 +17,7 @@
 		<link rel="stylesheet" href="~/TripPlanner.styles.css" asp-append-version="true" />
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-		<link rel="stylesheet" href="~/css/register.css" asp-append-version="true" />
+		<link rel="stylesheet" href="~/css/Account/register.css" asp-append-version="true" />
 	</head>
 	
 	<body>
@@ -54,24 +54,14 @@
 						<!-- Create account form -->
 						<form asp-controller="Account" asp-action="Register" method="post">
 
-							<!-- Email address -->
+							<!-- Email and password fields-->
+							<partial name="_AuthCredentials" />
+
+							<!-- Confirm password field -->
 							<div class="form-group mb-4">
-								<label class="form-label" asp-for="EmailAddress"> Email Address </label>
-								<input class="form-control" asp-for="EmailAddress" type="email" placeholder="example@gmail.com" /> 
-								<span class="text-danger" asp-validation-for="EmailAddress"></span>
-							</div>
-
-							<!-- Password -->
-						<div class="form-group mb-4">
-								<label class="form-label" asp-for="Password"> Password </label>
-								<input class="form-control" asp-for="Password" type="password" />
-								<span class="text-danger" asp-validation-for="Password"></span>
-							</div>
-
-							<!-- Confirm password -->
-						<div class="form-group mb-4">
 								<label class="form-label" asp-for="ConfirmPassword"> Confirm Password </label>
-								<input class="form-control" asp-for="ConfirmPassword" type="password"/>
+								<input class="form-control" asp-for="ConfirmPassword" type="password" 
+									   autocomplete="new-password" />
 								<span class="text-danger" asp-validation-for="ConfirmPassword"></span>
 							</div>
 
@@ -85,5 +75,8 @@
 			</div>
 		</div>
 
+		<script src="~/lib/jquery/dist/jquery.min.js"></script>
+		<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+		<script src="~/js/site.js" asp-append-version="true"></script>
 	</body>
 </html>

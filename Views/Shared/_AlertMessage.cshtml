@@ -1,0 +1,14 @@
+﻿@if (ViewBag.Message != null)
+{
+	<div class="d-flex justify-content-center mt-3">
+		<div class="alert alert-popup @ViewBag.MessageType alert-dismissible fade show text-center py-2 px-4" role="alert">
+			<div class="mb-2">
+				@ViewBag.Message
+			</div>
+			<button type="button" class="alert-popup-btn btn-close text-center"
+					data-bs-dismiss="alert"
+					aria-label="Close">
+			</button>
+		</div>
+	</div>
+}

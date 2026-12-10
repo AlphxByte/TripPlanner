@@ -1,4 +1,8 @@
-﻿body {
+﻿nav {
+    --nav-font: 'Segoe UI', sans-serif;
+}
+
+body {
     --body-color: #f4f6fb;
     --body-font: 'Segoe UI', sans-serif;
 }

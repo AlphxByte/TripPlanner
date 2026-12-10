@@ -24,7 +24,6 @@ namespace TripPlanner.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel registerViewModel)
         {
             if (!ModelState.IsValid)
@@ -32,8 +31,15 @@ namespace TripPlanner.Controllers
                 return View(registerViewModel);
             }
 
-            // Get the first part of the email before '@'
+            if (await _userManager.FindByEmailAsync(registerViewModel.EmailAddress) != null)
+            {
+                ModelState.AddModelError("EmailAddress", "Email address is already in use.");
+                return View(registerViewModel);
+            }
+
+            // Get the first part of the email before '@' and remove any digits
             string displayName = registerViewModel.EmailAddress.Split('@')[0];
+            displayName = Regex.Replace(displayName, @"\d", "");
             string userName = displayName;
 
             // Find the next available id for the userName
@@ -69,6 +75,8 @@ namespace TripPlanner.Controllers
             // Check for result
             if (result.Succeeded)
             {
+                TempData["Message"] = "Account created successfully! You can now log in to continue.";
+                TempData["MessageType"] = "alert-success";
                 return RedirectToAction("Login");
             }
             else
@@ -85,11 +93,16 @@ namespace TripPlanner.Controllers
         [HttpGet]
         public IActionResult Login()
         {
+            if (TempData.ContainsKey("Message"))
+            {
+                ViewBag.Message = TempData["Message"];
+                ViewBag.MessageType = TempData["MessageType"];
+            }
+
             return View();
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel loginViewModel)
         {
             if (!ModelState.IsValid)
@@ -142,7 +155,6 @@ namespace TripPlanner.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
