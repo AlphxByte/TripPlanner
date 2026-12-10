@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using TripPlanner.Validations;
@@ -21,8 +22,7 @@ namespace TripPlanner.Models
         /// </summary>
 
         [Column("id_organizer")]
-        [Required]
-        public string OrganizerId { get; set; } = string.Empty;
+        public string? OrganizerId { get; set; } = string.Empty;
         
         /// <summary>
         /// Navigation property to the organizer User entity.
@@ -79,7 +79,8 @@ namespace TripPlanner.Models
         /// </summary>
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
         
+        // Remove comment after implementing UsersTrips
+        //public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
     }
 }

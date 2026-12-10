@@ -1,0 +1,67 @@
+﻿@model TripPlanner.Models.Trip
+
+@{
+    ViewBag.Title = "Add a new trip";
+}
+
+<h2 class="text-center mt-5">Create a trip</h2>
+
+<br />
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-6 offset-3">
+
+            <form method="post" asp-controller="Trips" asp-action="New">
+
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label asp-for="Title" class="form-label">Title</label>
+                    <br />
+                    <input asp-for="Title" class="form-control" />
+
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <br />
+                    <textarea asp-for="Description" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="StartDate" class="form-label">Start date and time</label>
+                    <br />
+                    <input asp-for="StartDate" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label">End date and time</label>
+                    <br />
+                    <input asp-for="EndDate" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Destination" class="form-label">Destination</label>
+                    <br />
+                    <input asp-for="Destination" class="form-control" />
+                    <span asp-validation-for="Destination" class="text-danger"></span>
+                    <br /><br />
+                </div>
+
+                <button class="btn btn-success" type="submit">Add trip</button>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
