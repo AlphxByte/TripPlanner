@@ -1,0 +1,33 @@
+﻿@{
+    ViewBag.Title = "Trips";
+}
+
+<h2 class="text-center">Display trips</h2>
+<br />
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert @ViewBag.Alert p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+<div class="d-flex justify-content-center gap-2">
+
+    <a class="btn btn-outline-success" asp-controller="Trips" asp-action="New">Add a new trip</a>
+
+</div>
+
+<br />
+
+@foreach (TripPlanner.Models.Trip trip in ViewBag.Trips)
+{
+    <div class="card">
+
+        <partial name="_TripInfo" model="trip" />
+
+        <a class="btn btn-success" asp-controller="Trips" asp-action="Show" asp-route-id="@trip.Id">Show trip details</a>
+
+    </div>
+
+    <br />
+    <br />
+}

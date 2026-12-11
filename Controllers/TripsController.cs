@@ -1,0 +1,213 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TripPlanner.Data;
+using TripPlanner.Models;
+
+namespace TripPlanner.Controllers
+{
+    // Only logged in users can acces this controller's actions
+    [Authorize]
+    public class TripsController : Controller
+    {
+        private readonly ApplicationDbContext _db;
+        private readonly UserManager<User> _userManager;
+
+        public TripsController(ApplicationDbContext context, UserManager<User> userManager)
+        {
+            _db = context;
+            _userManager = userManager;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var trips = await _db.Trips
+                                 .Include(t => t.Organizer)
+                                 .OrderBy(t => t.StartDate)
+                                 .ToListAsync();
+
+            ViewBag.Trips = trips;
+
+            if (TempData.ContainsKey("message"))
+            {
+                ViewBag.Message = TempData["message"];
+                ViewBag.Alert = TempData["messageType"];
+            }
+
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Show(int? id)
+        {
+            Trip? trip = await _db.Trips
+                                  .Include(t => t.Organizer)
+                                  .Where(t => t.Id == id)
+                                  .FirstOrDefaultAsync();
+
+            if (trip == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.Trip = trip;
+            
+            SetAccessRights();
+
+            if (TempData.ContainsKey("message"))
+            {
+                ViewBag.Message = TempData["message"];
+                ViewBag.Alert = TempData["messageType"];
+            }
+
+            return View(trip);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> New()
+        {
+            Trip trip = new Trip();
+
+            return View(trip);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> New(Trip trip)
+        {
+            trip.OrganizerId = _userManager.GetUserId(User);
+
+            if (ModelState.IsValid)
+            {
+                _db.Trips.Add(trip);
+                // TO DO: Remove comment when UsersTrips is implemented
+                //var userTrip = new UserTrip { trip.OrganizerId, trip.Id, trip.CreatedAt };
+                //_db.UsersTrips.Add(userTrip);
+                await _db.SaveChangesAsync();
+                TempData["message"] = "Trip successfully created.";
+                TempData["messageType"] = "alert-success";
+                return RedirectToAction("Index");
+            }
+            else
+            {
+                return View(trip);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            Trip? trip = await _db.Trips
+                                  .Include(t => t.Organizer)
+                                  .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (trip is null)
+            {
+                return NotFound();
+            }
+
+            if (IsTripOrganizer(trip) || User.IsInRole("Admin"))
+            {
+                return View(trip);
+            }
+            else
+            {
+                TempData["message"] = "You don't have the rights to edit this trip.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, Trip requestTrip)
+        {
+            Trip? trip = await _db.Trips.FindAsync(id);
+
+            if (trip == null)
+            {
+                return NotFound();
+            }
+
+            if (!IsTripOrganizer(trip) && !User.IsInRole("Admin"))
+            {
+                TempData["message"] = "You don't have the rights to edit this trip.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
+
+            if (ModelState.IsValid)
+            {
+                trip.Title = requestTrip.Title;
+                trip.Destination = requestTrip.Destination;
+                trip.Description = requestTrip.Description;
+                trip.StartDate = requestTrip.StartDate;
+                trip.EndDate = requestTrip.EndDate;
+                trip.CreatedAt = requestTrip.CreatedAt;
+
+                await _db.SaveChangesAsync();
+                TempData["message"] = "Trip has been successfully edited.";
+                TempData["messageType"] = "alert-success";
+                return RedirectToAction("Show", new { id = trip.Id }); 
+            }
+            else
+            {
+                return View(requestTrip);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            Trip? trip = await _db.Trips.FindAsync(id);
+
+            if (trip is null)
+            {
+                return NotFound();
+            }
+
+            if (!IsTripOrganizer(trip) && !User.IsInRole("Admin"))
+            {
+                TempData["message"] = "You don't have the rights to delete this trip.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
+
+            _db.Trips.Remove(trip);
+            await _db.SaveChangesAsync();
+            TempData["message"] = "Trip has been successfully deleted.";
+            TempData["messageType"] = "alert-success";
+            return RedirectToAction("Index");
+        }
+
+        /// <summary>
+        /// Helper function to check if the current user is the organizer of the trip parameter.
+        /// </summary>
+        /// <param name="trip">Trip to check for OrganizerId.</param>
+        /// <returns>If the current user is the trip organizer.</returns>
+        [NonAction]
+        private bool IsTripOrganizer(Trip trip)
+        {
+            return _userManager.GetUserId(User) == trip.OrganizerId;
+        }
+
+        /// <summary>
+        /// Sets the access rights for displaying the edit and delete buttons for the Show View.
+        /// </summary>
+        private void SetAccessRights()
+        {
+            ViewBag.ShowButtons = false;
+
+            Trip trip = ViewBag.Trip;
+
+            if (IsTripOrganizer(trip))
+            {
+                ViewBag.ShowButtons = true;
+            }
+
+            ViewBag.CurrentUser = _userManager.GetUserId(User);
+
+            ViewBag.IsAdmin = User.IsInRole("Admin");
+        }
+    }
+}
