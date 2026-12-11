@@ -57,8 +57,12 @@
                     <br /><br />
                 </div>
 
-                <button class="btn btn-success" type="submit">Add trip</button>
-
+                <div class="form-group d-flex justify-content-between">
+                    <button class="btn btn-success" type="submit">Publish trip</button>
+                    
+                    <a asp-controller="Trips" asp-action="Index" class="btn btn-dark" type="button">Cancel</a>
+                </div>
+                <br><br />
             </form>
 
         </div>

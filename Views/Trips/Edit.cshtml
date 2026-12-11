@@ -57,10 +57,13 @@
                     <br /><br />
                 </div>
 
-                <button class="btn btn-success" type="submit">Save changes</button>
-
+                <div class="form-group d-flex justify-content-between">
+                    <button class="btn btn-success" type="submit">Save changes</button>
+                    
+                    <a asp-controller="Trips" asp-action="Show" asp-route-id="@Model.Id" class="btn btn-dark" type="button">Cancel</a>
+                </div>
+                <br><br />
             </form>
-
         </div>
     </div>
 </div>
