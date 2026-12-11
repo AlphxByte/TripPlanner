@@ -23,12 +23,35 @@ namespace TripPlanner.Controllers
             _signInManager = signInManager;
         }
 
+        /// <summary>
+        /// The register form endpoint
+        /// </summary>
+        /// <returns> The register form </returns>
         [HttpGet]
         public IActionResult Register()
         {
             return View(new RegisterViewModel());
         }
 
+        /// <summary>
+        /// Register post endpoint for creating a user. 
+        /// This function creates a user name based on the email provided. 
+        /// Since multiple emails can have the same name the display name for 
+        /// multiple users might be the same for unique identification of a user
+        /// the user name is used. The user name is created from the displayed with a
+        /// unique id to make sure the user name is unique per user
+        /// For more documentation see docs/User.md
+        /// </summary>
+        /// 
+        /// <param name="registerViewModel">
+        /// The register data obtained from the register form. Used to create the
+        /// user account.
+        /// </param>
+        /// 
+        /// <returns>
+        /// On success this function redirects the user to the ConfirmAccount action.
+        /// On failure the register form is returned again with the model errors.
+        /// </returns>
         [HttpPost]
         public async Task<IActionResult> Register(RegisterViewModel registerViewModel)
         {
@@ -118,35 +141,27 @@ namespace TripPlanner.Controllers
                 }
             }
 
-            /*
-            // Check the result
-            if (userResult.Succeeded && roleResult.Succeeded)
-            {
-                TempData["Message"] = "Account created successfully! Click the button below to confirm your email.";
-                TempData["MessageType"] = "alert-success";
-
-                // Generate code and redirect to ConfirmAccount
-                var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                var encodedCode = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-
-                return RedirectToAction("ConfirmAccount", new
-                {
-                    userId = user.Id,
-                    code = encodedCode
-                });
-            }
-            else
-            {
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-            }
-            */
-
             return View(registerViewModel);
         }
 
+        /// <summary>
+        /// ConfirmAccount get endpoint. 
+        /// This is the page where the user confirms their email.
+        /// 
+        /// For more documentation see docs/User.md
+        /// </summary>
+        /// 
+        /// <param name="userId">
+        /// Id of the user.
+        /// </param>
+        /// 
+        /// <param name="code">
+        /// Generated code for email confirmation. 
+        /// </param>
+        /// 
+        /// <returns>
+        /// The ConfirmAccountViewModel with the userId and code given.
+        /// </returns>
         [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> ConfirmAccount(string userId, string code)
@@ -170,6 +185,22 @@ namespace TripPlanner.Controllers
             });
         }
 
+        /// <summary>
+        /// ConfirmAccount post endpoint. 
+        /// Confirm the email user if the userId and confirmation code are correct. 
+        /// 
+        /// For more documentation see docs/User.md
+        /// </summary>
+        /// 
+        /// <param name="confirmAccountViewModel">
+        /// Confirmation data received from the ConfirmAccount get endpoint. 
+        /// </param>
+        /// 
+        /// <returns>
+        /// On success redirects the user to the account confirmed page.
+        /// On failure an error is generated (either the userId was incorrect or the 
+        /// core was incorrect). 
+        /// </returns>
         [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> ConfirmAccount(ConfirmAccountViewModel confirmAccountViewModel)
@@ -199,6 +230,15 @@ namespace TripPlanner.Controllers
             return View(confirmAccountViewModel);
         }
 
+        /// <summary>
+        /// Account Confirmed page.
+        /// 
+        /// For more documentation see docs/User.md
+        /// </summary>
+        /// 
+        /// <returns>
+        /// This function returns the AccountConfirmed view.
+        /// </returns>
         [AllowAnonymous]
         [HttpGet]
         public IActionResult AccountConfirmed()
@@ -208,6 +248,15 @@ namespace TripPlanner.Controllers
             return View();
         }
 
+        /// <summary>
+        /// Login get endpoint.
+        /// 
+        /// For more documentation see docs/User.md
+        /// </summary>
+        /// 
+        /// <returns>
+        /// This function returns the Login form with an empty LoginViewModel.
+        /// </returns>
         [HttpGet]
         public IActionResult Login()
         {
@@ -220,6 +269,27 @@ namespace TripPlanner.Controllers
             return View(new LoginViewModel());
         }
 
+        /// <summary>
+        /// Login post endpoint.
+        /// Login the user with the email provided from the login view model.
+        /// 
+        /// </summary>
+        /// 
+        /// <param name="loginViewModel">
+        /// Login form data 
+        /// </param>
+        /// 
+        /// <returns>
+        /// On success the user is redirected to the home page.
+        /// On failure the user gets one of the following error message:
+        /// 
+        /// Account locked: The user tried too many times to log in and their account got 
+        /// blocked (maximum log in attempts is 5).
+        /// 
+        /// Account not allowed: The user didn't verify their email to log in.
+        /// 
+        /// Account requires 2fa: 2FA is required to log in.
+        /// </returns>
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel loginViewModel)
         {
@@ -272,6 +342,14 @@ namespace TripPlanner.Controllers
             return View(loginViewModel);
         }
 
+        /// <summary>
+        /// Logout endpoint.
+        /// Log out the current logged in user.
+        /// </summary>
+        /// 
+        /// <returns>
+        /// Redirect the user to the home page.
+        /// </returns>
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
