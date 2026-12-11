@@ -56,6 +56,12 @@ namespace TripPlanner.Controllers
             
             SetAccessRights();
 
+            if (TempData.ContainsKey("message"))
+            {
+                ViewBag.Message = TempData["message"];
+                ViewBag.Alert = TempData["messageType"];
+            }
+
             return View(trip);
         }
 
@@ -142,7 +148,7 @@ namespace TripPlanner.Controllers
                 await _db.SaveChangesAsync();
                 TempData["message"] = "Trip has been successfully edited.";
                 TempData["messageType"] = "alert-success";
-                return RedirectToAction("Index");
+                return RedirectToAction("Show", new { id = trip.Id }); 
             }
             else
             {
