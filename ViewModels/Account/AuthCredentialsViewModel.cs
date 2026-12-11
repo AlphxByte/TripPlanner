@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace TripPlanner.ViewModels
+namespace TripPlanner.ViewModels.Account
 {
-    public class RegisterViewModel
+    public class AuthCredentialsViewModel
     {
         [EmailAddress]
         [Required]
@@ -12,11 +12,5 @@ namespace TripPlanner.ViewModels
         [DataType(DataType.Password)]
         [Required]
         public string Password { get; set; } = string.Empty;
-
-        [MinLength(8, ErrorMessage = "Password must have atleast 8 characters.")]
-        [Compare(nameof(Password), ErrorMessage = "Passwords must match.")]
-        [DataType(DataType.Password)]
-        [Required]
-        public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

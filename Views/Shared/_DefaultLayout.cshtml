@@ -10,30 +10,39 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TripPlanner.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet" href="~/css/HomePage/navbar.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-
         <!-- Navbar -->
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <!-- Home page link -->
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TripPlanner</a>
-                
-                <!-- Navbar menu toggle button -->
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+        <nav class="navbar navbar-expand-sm app-navbar">
+            <div class="container-fluid w-100">
+
+                <!-- Home section -->
+                <a class="navbar-brand navbar-home-link" asp-controller="Home" asp-action="Index">
+                    <span class="app-icon">
+                        <i class="bi bi-layers"></i>
+                    </span>
+                    <span> TripPlanner </span>
+                </a>
+
+                <!-- Toogle menu button -->
+                <button class="navbar-toggler navbar-collapse-button nav-link" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-links" 
+                        aria-controls="navbar-links" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon nav-link"></span>
                 </button>
 
-                <!-- Navbar menu -->
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <partial name="_Login" />
+                <!-- Navbar links -->
+                <div class="navbar-collapse collapse navbar-links justify-content-end">
+                    <div class="navbar-account">
+                        <partial name="_Login" />
+                    </div>
                 </div>
 
             </div>
         </nav>
-
     </header>
 
     <!-- Page content -->

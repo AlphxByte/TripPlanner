@@ -1,7 +1,73 @@
-﻿@page
-@model TripPlanner.Views.Account.LoginModel
+﻿@model LoginViewModel
 @{
 	Layout = null;
 }
 
-<h1> Login Page </h1>
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title> Login - TripPlanner </title>
+		<script type="importmap"></script>
+
+		<!-- Styles -->
+		<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+		<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+		<link rel="stylesheet" href="~/TripPlanner.styles.css" asp-append-version="true" />
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+		<link rel="stylesheet" href="~/css/Account/account.css" asp-append-version="true" />
+		<link rel="stylesheet" href="~/css/Account/login.css" asp-append-version="true" />
+	</head>
+	<body>
+		<partial name="_AlertMessage" />
+
+		<div class="account-page d-flex justify-content-center align-items-center">
+			<div class="account-container shadow-lg">
+
+				<div class="row m-0 h-100">
+
+					<div class="col-lg-7 account-form-col">
+						<h3 class="mb-4"> Welcome back! </h3>
+
+						<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+						<form asp-controller="Account" asp-action="Login" method="post">
+							<partial name="_AuthCredentials" for="AuthCredentials" />
+
+							<div class="form-group mb-4">
+								<input class="form-remember-me-input" asp-for="RememberMe" type="checkbox" />
+								<label class="form-remember-me-label" asp-for="RememberMe"> Remember me </label>
+							</div>
+
+							<button type="submit" class="btn account-form-button w-100"> Login </button>
+						</form>
+					</div>
+
+					<div class="col-lg-5 account-info-col">
+
+						<a class="home-page-link" asp-controller="Home" asp-action="Index">
+							<i class="bi bi-arrow-left"></i>
+							Home Page
+						</a>
+
+						<div class="account-info-content">
+							<h3> New here? </h3>
+							<p>
+								Create an account and start planning your trips today!
+							</p>
+							<a class="btn account-button" asp-controller="Account" asp-action="Register"> Create Account </a>
+						</div>
+					</div>
+
+				</div>
+
+			</div>
+		</div>
+
+		<script src="~/lib/jquery/dist/jquery.min.js"></script>
+		<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+		<script src="~/js/site.js" asp-append-version="true"></script>
+	</body>
+</html>

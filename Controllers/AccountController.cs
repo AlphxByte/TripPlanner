@@ -1,8 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using System.Text;
 using System.Text.RegularExpressions;
 using TripPlanner.Models;
-using TripPlanner.ViewModels;
+using TripPlanner.ViewModels.Account;
 
 namespace TripPlanner.Controllers
 {
@@ -20,11 +23,10 @@ namespace TripPlanner.Controllers
         [HttpGet]
         public IActionResult Register()
         {
-            return View();
+            return View(new RegisterViewModel());
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel registerViewModel)
         {
             if (!ModelState.IsValid)
@@ -32,8 +34,15 @@ namespace TripPlanner.Controllers
                 return View(registerViewModel);
             }
 
-            // Get the first part of the email before '@'
-            string displayName = registerViewModel.EmailAddress.Split('@')[0];
+            if (await _userManager.FindByEmailAsync(registerViewModel.AuthCredentials.EmailAddress) != null)
+            {
+                ModelState.AddModelError(string.Empty, "Email address is already in use.");
+                return View(registerViewModel);
+            }
+
+            // Get the first part of the email before '@' and remove any digits
+            string displayName = registerViewModel.AuthCredentials.EmailAddress.Split('@')[0];
+            displayName = Regex.Replace(displayName, @"\d", "");
             string userName = displayName;
 
             // Find the next available id for the userName
@@ -56,40 +65,117 @@ namespace TripPlanner.Controllers
             // Create user and add it to the database
             User user = new User
             {
-                Email = registerViewModel.EmailAddress,
+                Email = registerViewModel.AuthCredentials.EmailAddress,
                 UserName = userName,
                 DisplayName = displayName
             };
 
             var result = await _userManager.CreateAsync(
                 user,
-                registerViewModel.Password
+                registerViewModel.AuthCredentials.Password
             );
 
             // Check for result
             if (result.Succeeded)
             {
-                return RedirectToAction("Login");
+                TempData["Message"] = "Account created successfully! Click the button below to confirm your email.";
+                TempData["MessageType"] = "alert-success";
+
+                // Generate code and redirect to ConfirmAccount
+                var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                var encodedCode = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+                return RedirectToAction("ConfirmAccount", new
+                {
+                    userId = user.Id,
+                    code = encodedCode
+                });
             }
             else
             {
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(error.Code, error.Description);
+                    ModelState.AddModelError(string.Empty, error.Description);
                 }
             }
 
             return View(registerViewModel);
         }
 
+        [AllowAnonymous]
         [HttpGet]
-        public IActionResult Login()
+        public async Task<IActionResult> ConfirmAccount(string userId, string code)
         {
+            // Validate userId and code
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(code))
+            {
+                return NotFound();
+            }
+
+            if (TempData.ContainsKey("Message"))
+            {
+                ViewBag.Message = TempData["Message"];
+                ViewBag.MessageType = TempData["MessageType"];
+            }
+
+            return View(new ConfirmAccountViewModel
+            {
+                UserId = userId,
+                Code = code
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        public async Task<IActionResult> ConfirmAccount(ConfirmAccountViewModel confirmAccountViewModel)
+        {
+            var decodedCode = Encoding.UTF8.GetString(
+                WebEncoders.Base64UrlDecode(confirmAccountViewModel.Code));
+
+            // Search for the user by the userId
+            User? user = await _userManager.FindByIdAsync(confirmAccountViewModel.UserId);
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid confirmation link.");
+                return View(confirmAccountViewModel);
+            }
+
+            // Confirm email
+            var result = await _userManager.ConfirmEmailAsync
+            (
+                user,
+                decodedCode
+            );
+
+            if (result.Succeeded)
+                return RedirectToAction("AccountConfirmed");
+
+            ModelState.AddModelError(string.Empty, "Your account could not be verified. The link may be invalid or expired.");
+            return View(confirmAccountViewModel);
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult AccountConfirmed()
+        {
+            TempData["Message"] = "Your account has been successfully confirmed! You can now log in.";
+            TempData["MessageType"] = "alert-success";
             return View();
         }
 
+        [HttpGet]
+        public IActionResult Login()
+        {
+            if (TempData.ContainsKey("Message"))
+            {
+                ViewBag.Message = TempData["Message"];
+                ViewBag.MessageType = TempData["MessageType"];
+            }
+
+            return View(new LoginViewModel());
+        }
+
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel loginViewModel)
         {
             if (!ModelState.IsValid)
@@ -97,13 +183,13 @@ namespace TripPlanner.Controllers
                 return View(loginViewModel);
             }
 
-            // Find the user by the user
-            User? user = await _userManager.FindByEmailAsync(loginViewModel.EmailAddress);
+            // Find the user by the email
+            User? user = await _userManager.FindByEmailAsync(loginViewModel.AuthCredentials.EmailAddress);
 
             if (user == null)
             {
                 ModelState.AddModelError(
-                    "Login attempt failed.", 
+                    string.Empty,
                     "Invalid email or password."
                 );
                 return View(loginViewModel);
@@ -112,7 +198,7 @@ namespace TripPlanner.Controllers
             // Log in the user
             var result = await _signInManager.PasswordSignInAsync(
                 user,
-                loginViewModel.Password,
+                loginViewModel.AuthCredentials.Password,
                 loginViewModel.RememberMe,
                 lockoutOnFailure: true
             );
@@ -123,11 +209,11 @@ namespace TripPlanner.Controllers
             }
             else if (result.IsLockedOut)
             {
-                ModelState.AddModelError("Account locked.", "Your account has been temporarily locked due too many failed attempts. Try logging in again later.");
+                ModelState.AddModelError(string.Empty, "Your account has been temporarily locked due too many failed attempts. Try logging in again later.");
             }
             else if (result.IsNotAllowed)
             {
-                ModelState.AddModelError("Account not allowed to log in.", "Your account is not allowed to log in. Please confirm your email.");
+                ModelState.AddModelError(string.Empty, "Your account is not allowed to log in. Please confirm your email.");
             }
             else if (result.RequiresTwoFactor)
             {
@@ -135,14 +221,13 @@ namespace TripPlanner.Controllers
             }
             else
             {
-                ModelState.AddModelError("Login attempt failed", "Invalid email or password.");
+                ModelState.AddModelError(string.Empty, "Invalid email or password.");
             }
 
             return View(loginViewModel);
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
