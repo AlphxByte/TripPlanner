@@ -14,7 +14,10 @@ namespace TripPlanner.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
 
-        public AccountController(UserManager<User> userManager, SignInManager<User> signInManager)
+        public AccountController(
+            UserManager<User> userManager, 
+            SignInManager<User> signInManager
+        )
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -70,13 +73,54 @@ namespace TripPlanner.Controllers
                 DisplayName = displayName
             };
 
-            var result = await _userManager.CreateAsync(
+            var userResult = await _userManager.CreateAsync(
                 user,
                 registerViewModel.AuthCredentials.Password
             );
 
-            // Check for result
-            if (result.Succeeded)
+            // Check the result
+            if (userResult.Succeeded)
+            {
+                // Add the User role
+                var roleResult = await _userManager.AddToRoleAsync(
+                    user,
+                    "User"
+                );
+
+                if (roleResult.Succeeded)
+                {
+                    TempData["Message"] = "Account created successfully! Click the button below to confirm your email.";
+                    TempData["MessageType"] = "alert-success";
+
+                    // Generate confirmation code and redirect to ConfirmAccount
+                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                    var encodedCode = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+                    return RedirectToAction("ConfirmAccount", new
+                    {
+                        userId = user.Id,
+                        code = encodedCode
+                    });
+                }
+                else
+                {
+                    foreach (var error in roleResult.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var error in userResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            /*
+            // Check the result
+            if (userResult.Succeeded && roleResult.Succeeded)
             {
                 TempData["Message"] = "Account created successfully! Click the button below to confirm your email.";
                 TempData["MessageType"] = "alert-success";
@@ -98,6 +142,7 @@ namespace TripPlanner.Controllers
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
             }
+            */
 
             return View(registerViewModel);
         }
