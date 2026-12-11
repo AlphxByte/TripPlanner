@@ -7,19 +7,19 @@ body {
     font-family: var(--body-font);
 }
 
-.register-page {
+.account-page {
     padding: 40px;
     margin: 70px;
 }
 
-.register-container {
+.account-container {
     width: 100%;
     background-color: #fff;
     border-radius: 16px;
     overflow: hidden;
 }
 
-.login-col {
+.account-info-col {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -44,7 +44,7 @@ body {
     color: #4263eb;
 }
 
-.login-content, .create-account-col {
+.account-info-content {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -54,14 +54,14 @@ body {
     padding: 20px;
 }
 
-.login-content h3, .create-account-col h3 {
+.account-info-content h3, .account-form-col h3 {
     margin-bottom: 12px;
     color: #20243a;
     font-size: 26px;
     font-weight: 700;
 }
 
-.login-content p {
+.account-info-content p {
     max-width: 280px;
     margin-bottom: 25px;
     color: #747d91;
@@ -69,7 +69,7 @@ body {
     line-height: 1.7;
 }
 
-.login-button {
+.account-button {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -81,37 +81,24 @@ body {
     background-color: transparent;
     color: #4263eb;
     font-weight: 600;
+    text-decoration: none;
     transition: all 0.25s ease;
 }
 
-.create-account-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    width: 170px;
-    padding: 11px 20px;
-    border: 1px solid #4263eb;
-    border-radius: 8px;
-    color: #fff;
-    font-weight: 600;
-    transition: all 0.25s ease;
-}
-
-.login-button:hover {
+.account-button:hover {
     background-color: #4263eb;
     color: #fff;
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(66, 99, 235, 0.2);
 }
 
-.create-account-col {
+.account-form-col {
     position: relative;
     padding: 45px !important;
     background-color: #fff;
 }
 
-.create-account-col .form-label {
+.account-form-col .form-label {
     display: block;
     text-align: left;
     margin-bottom: 8px;
@@ -120,7 +107,7 @@ body {
     font-weight: 600;
 }
 
-.create-account-col .form-control {
+.account-form-col .form-control {
     padding: 11px 14px;
     border: 1px solid #dce1eb;
     border-radius: 7px;
@@ -128,64 +115,65 @@ body {
     transition: all 0.2s ease;
 }
 
-.create-account-col .form-group {
+.account-form-col .form-group {
     margin-bottom: 24px;
 }
 
-.create-account-button {
+.account-form-button {
     width: 100%;
     padding: 12px;
     margin-top: 5px;
+    border: 1px solid #4263eb;
     border-radius: 8px;
     background-color: #4263eb;
-    border-color: #4263eb;
+    color: #fff;
     font-weight: 600;
     transition: all 0.2s ease;
 }
 
-.create-account-button:hover {
+.account-form-button:hover {
     background-color: #3451c7;
     border-color: #3451c7;
     box-shadow: 0 5px 15px rgba(66, 99, 235, 0.2);
 }
 
 @media (max-width: 991px) {
-    .register-page {
+    .account-page {
         padding: 25px;
         margin: 55px;
     }
 
-    .login-col {
+    .account-info-col {
         min-height: 380px;
         border-right: none;
         border-bottom: 1px solid #e1e6f0;
     }
 
-    .create-account-col {
+    .account-form-col {
         padding: 35px !important;
     }
 }
 
 @media (max-width: 576px) {
-    .register-page {
+    .account-page {
         padding: 12px;
         margin: 25px;
     }
 
-    .login-col {
+    .account-info-col {
         min-height: 330px;
         padding: 22px !important;
     }
 
-    .login-content h3 {
+    .account-info-content h3 {
         font-size: 23px;
     }
 
-    .create-account-col {
+    .account-form-col {
         padding: 25px 20px !important;
     }
 
-    .register-container {
+    .account-container {
         border-radius: 12px;
     }
 }
