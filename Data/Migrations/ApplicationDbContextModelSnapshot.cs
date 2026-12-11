@@ -17,7 +17,7 @@ namespace TripPlanner.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -188,7 +188,6 @@ namespace TripPlanner.Data.Migrations
                         .HasColumnName("end_date");
 
                     b.Property<string>("OrganizerId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)")
                         .HasColumnName("id_organizer");
 
@@ -339,9 +338,7 @@ namespace TripPlanner.Data.Migrations
                 {
                     b.HasOne("TripPlanner.Models.User", "Organizer")
                         .WithMany()
-                        .HasForeignKey("OrganizerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("OrganizerId");
 
                     b.Navigation("Organizer");
                 });
