@@ -3,6 +3,10 @@
 	Layout = null;
 }
 
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}
+
 <!DOCTYPE html>
 <html lang="en">
 	<head>
@@ -17,24 +21,24 @@
 		<link rel="stylesheet" href="~/TripPlanner.styles.css" asp-append-version="true" />
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+		<link rel="stylesheet" href="~/css/Account/account.css" asp-append-version="true" />
 		<link rel="stylesheet" href="~/css/Account/register.css" asp-append-version="true" />
 	</head>
 	
 	<body>
 
-		<div class="register-page d-flex justify-content-center align-items-center">
-			<div class="register-container shadow-lg">
+		<div class="account-page d-flex justify-content-center align-items-center">
+			<div class="account-container shadow-lg">
 				<div class="row m-0 h-100">
-					<!-- Login column -->
-					<div class="col-lg-5 login-col">
 
-						<!-- Back to home page button -->
+					<div class="col-lg-5 account-info-col">
+
 						<a class="home-page-link" asp-controller="Home" asp-action="Index">
 							<i class="bi bi-arrow-left"></i>
 							Home Page
 						</a>
 
-						<div class="login-content">
+						<div class="account-info-content">
 							<h3> Welcome back! </h3>
 
 							<p>
@@ -42,22 +46,20 @@
 								Log in and continue where you left off.
 							</p>
 
-							<a class="btn login-button" asp-controller="Account" asp-action="Login"> Login </a>
+							<a class="btn account-button" asp-controller="Account" asp-action="Login"> Login </a>
 						</div>
 
 					</div>
 
-					<!-- Create account column -->
-					<div class="col-lg-7 create-account-col">
+					<div class="col-lg-7 account-form-col">
 						<h3 class="mb-4"> Create an account </h3>
 
-						<!-- Create account form -->
+						<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
 						<form asp-controller="Account" asp-action="Register" method="post">
 
-							<!-- Email and password fields-->
-							<partial name="_AuthCredentials" />
+							<partial name="_AuthCredentials" for="AuthCredentials"/>
 
-							<!-- Confirm password field -->
 							<div class="form-group mb-4">
 								<label class="form-label" asp-for="ConfirmPassword"> Confirm Password </label>
 								<input class="form-control" asp-for="ConfirmPassword" type="password" 
@@ -65,8 +67,7 @@
 								<span class="text-danger" asp-validation-for="ConfirmPassword"></span>
 							</div>
 
-							<!-- Submit button -->
-							<button class="btn btn-primary create-account-button" type="submit"> Create account </button>
+							<button class="btn account-form-button" type="submit"> Create account </button>
 
 						</form>
 					</div>
