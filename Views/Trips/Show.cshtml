@@ -1,0 +1,42 @@
+﻿@model TripPlanner.Models.Trip
+
+@{
+    ViewBag.Title = "Trip details";
+}
+
+<br />
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert @ViewBag.Alert p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+<div class="card">
+
+    <partial name="_TripInfo" model="Model" />
+
+    
+
+    @if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
+        || ViewBag.IsAdmin == true)
+    {
+        <hr />
+
+        <div class="d-flex flex-row justify-content-between p-3">
+
+            <a class="btn btn-success" asp-controller="Trips" asp-action="Edit" asp-route-id="@Model.Id">Edit trip</a>
+
+            <form method="post" asp-controller="Trips" asp-action="Delete" asp-route-id="@Model.Id">
+
+                <button class="btn btn-danger" type="submit">Delete trip</button>
+
+            </form>
+
+        </div>
+    }
+    <br><br />
+    <div class">
+        <a class="btn btn-success" asp-controller="Trips" asp-action="Index">Back</a>
+    </div>
+    
+</div>
