@@ -1,16 +1,28 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
 
 namespace TripPlanner.Controllers
 {
-    // Only logged in users can acces this controller's actions
-    [Authorize]
+
     public class TripsController : Controller
     {
+        // Only logged in users can acces this controller's actions
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if(User.Identity == null || !User.Identity.IsAuthenticated)
+            {
+                context.Result = RedirectToAction("Login", "Account");
+                return;
+            }
+
+            base.OnActionExecuting(context);
+        }
+
         private readonly ApplicationDbContext _db;
         private readonly UserManager<User> _userManager;
 
