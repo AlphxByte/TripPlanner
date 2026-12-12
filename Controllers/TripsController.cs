@@ -92,10 +92,15 @@ namespace TripPlanner.Controllers
 
             if (ModelState.IsValid)
             {
+                UserTrip userTrip = new UserTrip
+                {
+                    UserId = trip.OrganizerId,
+                    Trip = trip,
+                    JoinedAt = trip.CreatedAt
+                };
+
                 _db.Trips.Add(trip);
-                // TO DO: Remove comment when UsersTrips is implemented
-                //var userTrip = new UserTrip { trip.OrganizerId, trip.Id, trip.CreatedAt };
-                //_db.UsersTrips.Add(userTrip);
+                _db.UsersTrips.Add(userTrip);
                 await _db.SaveChangesAsync();
                 TempData["message"] = "Trip successfully created.";
                 TempData["messageType"] = "alert-success";
