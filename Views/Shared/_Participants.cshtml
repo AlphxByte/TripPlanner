@@ -1,0 +1,59 @@
+﻿@model Trip
+
+<div class="d-grid">
+	<div class="row table-header">
+		<div class="member-count">
+			<i class="bi bi-people"></i>
+			<span> @ViewBag.MemberCount Participants </span>
+		</div>
+	</div>
+
+	<div class="row table-column-names">
+		<div class="col"> Name </div>
+		<div class="col"> Username </div>
+		<div class="col"> Role </div>
+		<div class="col"> Email </div>
+		<div class="col"> Joined on</div>
+	</div>
+
+	<div class="row member-list">
+		<div class="row table-row organizer-row">
+			<div class="col">
+				@ViewBag.Organizer.DisplayName
+			</div>
+			<div class="col">
+				@ViewBag.Organizer.UserName
+			</div>
+			<div class="col">
+				Organizer
+			</div>
+			<div class="col">
+				@ViewBag.Organizer.Email
+			</div>
+			<div class="col">
+				@Model.CreatedAt
+			</div>
+		</div>
+
+		@foreach (var member in ViewBag.Members)
+		{
+			<div class="row table-row member-row">
+				<div class="col">
+					@member.User.DisplayName
+				</div>
+				<div class="col">
+					@member.User.UserName
+				</div>
+				<div class="col">
+					Member
+				</div>
+				<div class="col">
+					@member.User.Email
+				</div>
+				<div class="col">
+					@member.JoinedAt
+				</div>
+			</div>
+		}
+		</div>
+</div>

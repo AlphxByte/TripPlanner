@@ -15,17 +15,22 @@ html {
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    height: 100%;
 }
 
 html, body {
     margin: 0;
+    min-height: 100%;
 }
 
 body {
     background-color: var(--body-color);
     font-family: var(--body-font);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .alert-popup {
