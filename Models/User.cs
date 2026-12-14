@@ -20,5 +20,9 @@ namespace TripPlanner.Models
         /// </summary>
         [Column("is_blocked")]
         public bool IsBlocked { get; set; } = false;
+
+        public virtual ICollection<Trip> OrganizedTrips { get; set; } = new List<Trip>();
+
+        public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
     }
 }

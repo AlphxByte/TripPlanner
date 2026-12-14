@@ -1,0 +1,9 @@
+﻿@import url('variables.css');
+
+.app-footer {
+    font-family: var(--nav-font), 'Segoe UI', sans-serif;
+    background-color: #ffffff !important;
+    padding: 12px !important;
+    border-top: 1px solid #e9edf2 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035) !important;
+}
