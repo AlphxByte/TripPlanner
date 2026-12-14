@@ -70,7 +70,7 @@ namespace TripPlanner.Models
         /// </summary>
 
         [Column("end_date")]
-        [Required(ErrorMessage = "Start date is required")]
+        [Required(ErrorMessage = "End date is required")]
         [DateGreaterThan(nameof(StartDate), ErrorMessage = "End date must be after start date.")]
         public DateTime EndDate { get; set; }
 

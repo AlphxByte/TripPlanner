@@ -93,10 +93,18 @@ namespace TripPlanner.Controllers
             if (ModelState.IsValid)
             {
                 _db.Trips.Add(trip);
-                // TO DO: Remove comment when UsersTrips is implemented
-                //var userTrip = new UserTrip { trip.OrganizerId, trip.Id, trip.CreatedAt };
-                //_db.UsersTrips.Add(userTrip);
                 await _db.SaveChangesAsync();
+
+                // TO DO: Remove comment when UsersTrips is implemented
+                //var userTrip = new UserTrip
+                //{
+                //  trip.OrganizerId,
+                //  trip.Id,
+                //  trip.CreatedAt
+                //};
+                //_db.UsersTrips.Add(userTrip);
+                //_await _db.SaveChangesAsync();
+
                 TempData["message"] = "Trip successfully created.";
                 TempData["messageType"] = "alert-success";
                 return RedirectToAction("Index");
@@ -184,7 +192,8 @@ namespace TripPlanner.Controllers
                 TempData["messageType"] = "alert-danger";
                 return RedirectToAction("Index");
             }
-
+            // TO DO: remove comment after UsersTrips is implemented
+            // _db.UsersTrips.RemoveRange(trip.UsersTrips);
             _db.Trips.Remove(trip);
             await _db.SaveChangesAsync();
             TempData["message"] = "Trip has been successfully deleted.";
