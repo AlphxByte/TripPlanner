@@ -15,8 +15,6 @@
 
     <partial name="_TripInfo" model="Model" />
 
-    
-
     @if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
         || ViewBag.IsAdmin == true)
     {
@@ -34,6 +32,7 @@
 
         </div>
     }
+
     <br><br />
     <div class="d-flex flex-row justify-content-between m-1">
         <a class="btn btn-success" asp-controller="Trips" asp-action="Index">Back</a>
