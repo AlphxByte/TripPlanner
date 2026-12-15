@@ -56,6 +56,7 @@ namespace TripPlanner.Controllers
         {
             Trip? trip = await _db.Trips
                                   .Include(t => t.Organizer)
+                                  .Include(t => t.UsersTrips)
                                   .Where(t => t.Id == id)
                                   .FirstOrDefaultAsync();
 
@@ -196,6 +197,29 @@ namespace TripPlanner.Controllers
             TempData["message"] = "Trip has been successfully deleted.";
             TempData["messageType"] = "alert-success";
             return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MyTrips()
+        {
+            var userId = _userManager.GetUserId(User);
+
+            var trips = await _db.Trips
+                           .Include(t => t.Organizer)
+                           .Include(t => t.UsersTrips)
+                           .Where(t => t.UsersTrips.Any(ut => ut.UserId == userId))
+                           .ToListAsync();
+
+            if (!trips.Any())
+            {
+                ViewBag.Message = "You haven't joined any trips yet.";
+                ViewBag.Alert = "alert-info";
+                return View();
+            }
+
+            ViewBag.Trips = trips;
+
+            return View();
         }
 
         /// <summary>

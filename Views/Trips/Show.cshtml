@@ -15,8 +15,6 @@
 
     <partial name="_TripInfo" model="Model" />
 
-    
-
     @if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
         || ViewBag.IsAdmin == true)
     {
@@ -33,24 +31,6 @@
             </form>
 
         </div>
-
-        <br />
-        
-        @* <div class="card">
-
-            <partial name="_Participants" model="User" />
-
-        </div>
-        *@
-        
-        <br />
-        
-        @* <div class="card">
-            
-            <partial name="_Activities" model="Activity" />
-
-        </div>
-        *@
     }
 
     <br><br />
