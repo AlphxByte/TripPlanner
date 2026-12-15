@@ -22,13 +22,13 @@
     {
         <hr />
 
-        <div class="d-flex flex-row justify-content-between p-3">
+        <div class="d-flex flex-row justify-content-end">
 
-            <a class="btn btn-success" asp-controller="Trips" asp-action="Edit" asp-route-id="@Model.Id">Edit trip</a>
+            <a class="btn btn-success m-1" asp-controller="Trips" asp-action="Edit" asp-route-id="@Model.Id">Edit trip</a>
 
             <form method="post" asp-controller="Trips" asp-action="Delete" asp-route-id="@Model.Id">
 
-                <button class="btn btn-danger" type="submit">Delete trip</button>
+                <button class="btn btn-danger m-1" type="submit">Delete trip</button>
 
             </form>
 
@@ -54,11 +54,13 @@
     }
 
     <br><br />
-    
-    <div class">
-
+    <div class="d-flex flex-row justify-content-between m-1">
         <a class="btn btn-success" asp-controller="Trips" asp-action="Index">Back</a>
-    
+
+        @if (ViewBag.ShowParticipantsButton)
+        {
+            <a class="btn btn-outline-primary" asp-controller="Participants" asp-action="ShowParticipants" asp-route-id="@Model.Id"> Show Participants </a>
+        }
     </div>
     
 </div>
