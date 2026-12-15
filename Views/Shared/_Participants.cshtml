@@ -2,9 +2,27 @@
 
 <div class="d-grid">
 	<div class="row table-header">
-		<div class="member-count">
-			<i class="bi bi-people"></i>
-			<span> @ViewBag.MemberCount Participants </span>
+		<div class="col">
+			<div class="member-count">
+				<i class="bi bi-people"></i>
+				<span> @ViewBag.MemberCount Participants </span>
+			</div>
+		</div>
+
+		<div class="d-flex flex-row col justify-content-end">
+			<ul class="pagination">
+				@if (ViewBag.CurrentPage != 1)
+				{
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage - 1)"> Previous </a></li>
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage - 1)"> @(ViewBag.CurrentPage - 1) </a></li>
+				}
+				<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@ViewBag.CurrentPage"> @ViewBag.CurrentPage </a></li>
+				@if (ViewBag.CurrentPage != ViewBag.LastPage)
+				{
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage + 1)"> @(ViewBag.CurrentPage + 1) </a></li>
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage + 1)"> Next </a></li>
+				}
+			</ul>
 		</div>
 	</div>
 
@@ -17,43 +35,50 @@
 	</div>
 
 	<div class="row member-list">
-		<div class="row table-row organizer-row">
-			<div class="col">
-				@ViewBag.Organizer.DisplayName
-			</div>
-			<div class="col">
-				@ViewBag.Organizer.UserName
-			</div>
-			<div class="col">
-				Organizer
-			</div>
-			<div class="col">
-				@ViewBag.Organizer.Email
-			</div>
-			<div class="col">
-				@Model.CreatedAt
-			</div>
-		</div>
 
 		@foreach (var member in ViewBag.Members)
 		{
-			<div class="row table-row member-row">
-				<div class="col">
-					@member.User.DisplayName
+			if (member.User.Id == ViewBag.Organizer.Id)
+			{
+				<div class="row table-row organizer-row">
+					<div class="col">
+						@ViewBag.Organizer.DisplayName
+					</div>
+					<div class="col">
+						@ViewBag.Organizer.UserName
+					</div>
+					<div class="col">
+						Organizer
+					</div>
+					<div class="col">
+						@ViewBag.Organizer.Email
+					</div>
+					<div class="col">
+						@Model.CreatedAt
+					</div>
 				</div>
-				<div class="col">
-					@member.User.UserName
+			}
+			else
+			{
+				<div class="row table-row member-row">
+					<div class="col">
+						@member.User.DisplayName
+					</div>
+					<div class="col">
+						@member.User.UserName
+					</div>
+					<div class="col">
+						Member
+					</div>
+					<div class="col">
+						@member.User.Email
+					</div>
+					<div class="col">
+						@member.JoinedAt
+					</div>
 				</div>
-				<div class="col">
-					Member
-				</div>
-				<div class="col">
-					@member.User.Email
-				</div>
-				<div class="col">
-					@member.JoinedAt
-				</div>
-			</div>
+			}
 		}
+
 		</div>
 </div>
