@@ -118,8 +118,38 @@ namespace TripPlanner.Controllers
 
             ViewBag.CurrentUser = _userManager.GetUserId(User);
             ViewBag.Organizer = organizer;
-            ViewBag.Members = members;
-            ViewBag.MemberCount = members.Count + 1;
+            int memberCount = members.Count + 1;
+            ViewBag.MemberCount = memberCount;
+
+            // Pagination settings
+            const int MEMBERS_PER_PAGE = 10;
+            int lastPage = (int)Math.Ceiling((double)memberCount / MEMBERS_PER_PAGE);
+
+            // Adjust the current page value.
+            int currentPage;
+            if (!int.TryParse(HttpContext.Request.Query["page"], out currentPage) || currentPage < 1)
+            {
+                currentPage = 1;
+            }
+
+            if (lastPage > 0 && currentPage > lastPage)
+            {
+                currentPage = lastPage;
+            }
+
+            int offset = (currentPage - 1) * MEMBERS_PER_PAGE;
+
+            // Add the organizer to be the first in the members list.
+            members.Insert(0, new
+            {
+                User = organizer!,
+                JoinedAt = trip.CreatedAt
+            });
+            ViewBag.Members = members.Skip(offset)
+                                     .Take(MEMBERS_PER_PAGE);
+            ViewBag.LastPage = lastPage;
+            ViewBag.CurrentPage = currentPage;
+            ViewBag.BaseUrl = "/Participants/ShowParticipants/" + id + "/?page";
 
             return View(trip);
         }
