@@ -1,0 +1,54 @@
+﻿@model TripPlanner.ViewModels.ActivityViewModel
+@{
+    ViewData["Title"] = "Adaugă activitate";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-3">Adaugă activitate</h2>
+        <form asp-action="New" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+            <input type="hidden" asp-for="TripId" />
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="StartDate" class="form-label"></label>
+                    <input asp-for="StartDate" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="EndDate" class="form-label"></label>
+                    <input asp-for="EndDate" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MediaUrlsInput" class="form-label"></label>
+                <textarea asp-for="MediaUrlsInput" class="form-control" rows="3"
+                          placeholder="https://www.youtube.com/watch?v=..."></textarea>
+                <span asp-validation-for="MediaUrlsInput" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvează</button>
+            <a asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId"
+               class="btn btn-secondary">Anulează</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

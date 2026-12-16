@@ -25,14 +25,13 @@ public class Activity
     [DataType(DataType.DateTime)]
     public DateTime EndDate { get; set; }
 
-    // FK către călătorie (Trip) - entitatea făcută de colegul de la taskurile de Trip
+    
     public int TripId { get; set; }
     public Trip? Trip { get; set; }
 
-    // Cine a creat activitatea (organizatorul) - Identity user
+    
     public string OrganizerId { get; set; } = string.Empty;
 
-    // Navigații
     public ICollection<ActivityMedia> Media { get; set; } = new List<ActivityMedia>();
     public ICollection<UserActivity> AssignedUsers { get; set; } = new List<UserActivity>();
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();

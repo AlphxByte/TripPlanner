@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Data.Seeders;
 using TripPlanner.Models;
+using TripPlanner.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +52,14 @@ builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10 MB
 });
+
+ 
+builder.Services.Configure<FileStorageOptions>(
+    builder.Configuration.GetSection("FileStorage"));
+
+
+builder.Services.AddScoped<IFileService, FileService>();
+
 
 var app = builder.Build();
 

@@ -12,8 +12,8 @@ using TripPlanner.Data;
 namespace TripPlanner.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261213202001_ActivityMediaUserAndComment")]
-    partial class ActivityMediaUserAndComment
+    [Migration("20261214114501_ActivitiesUserMediaAndMediaType")]
+    partial class ActivitiesUserMediaAndMediaType
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -515,7 +515,7 @@ namespace TripPlanner.Data.Migrations
                     b.HasOne("TripPlanner.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Activity");

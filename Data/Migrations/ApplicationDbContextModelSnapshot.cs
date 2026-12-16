@@ -214,6 +214,10 @@ namespace TripPlanner.Data.Migrations
                     b.Property<int>("MediaType")
                         .HasColumnType("int");
 
+                    b.Property<string>("OriginalName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime2");
 
@@ -454,7 +458,7 @@ namespace TripPlanner.Data.Migrations
             modelBuilder.Entity("TripPlanner.Models.Activity", b =>
                 {
                     b.HasOne("TripPlanner.Models.Trip", "Trip")
-                        .WithMany()
+                        .WithMany("Activities")
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -512,7 +516,7 @@ namespace TripPlanner.Data.Migrations
                     b.HasOne("TripPlanner.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Activity");
@@ -527,6 +531,11 @@ namespace TripPlanner.Data.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Media");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Trip", b =>
+                {
+                    b.Navigation("Activities");
                 });
 #pragma warning restore 612, 618
         }

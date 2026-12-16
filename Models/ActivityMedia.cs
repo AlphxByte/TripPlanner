@@ -15,9 +15,11 @@ public class ActivityMedia
     [StringLength(500)]
     public string Url { get; set; } = string.Empty;
 
-    public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
+    [StringLength(255)]
+    public string? OriginalName { get; set; }
 
-    // FK către activitate
+    public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
+    
     public int ActivityId { get; set; }
     public Activity Activity { get; set; } = null!;
 }

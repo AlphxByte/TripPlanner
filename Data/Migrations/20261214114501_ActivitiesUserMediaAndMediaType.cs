@@ -6,11 +6,23 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace TripPlanner.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class ActivityMediaUserAndComment : Migration
+    public partial class ActivitiesUserMediaAndMediaType : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_Trips_AspNetUsers_id_organizer",
+                table: "Trips");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "id_organizer",
+                table: "Trips",
+                type: "nvarchar(450)",
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(450)");
+
             migrationBuilder.CreateTable(
                 name: "Activities",
                 columns: table => new
@@ -107,7 +119,7 @@ namespace TripPlanner.Data.Migrations
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
@@ -134,11 +146,22 @@ namespace TripPlanner.Data.Migrations
                 name: "IX_UserActivities_UserId",
                 table: "UserActivities",
                 column: "UserId");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Trips_AspNetUsers_id_organizer",
+                table: "Trips",
+                column: "id_organizer",
+                principalTable: "AspNetUsers",
+                principalColumn: "Id");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_Trips_AspNetUsers_id_organizer",
+                table: "Trips");
+
             migrationBuilder.DropTable(
                 name: "ActivityMedia");
 
@@ -150,6 +173,24 @@ namespace TripPlanner.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "Activities");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "id_organizer",
+                table: "Trips",
+                type: "nvarchar(450)",
+                nullable: false,
+                defaultValue: "",
+                oldClrType: typeof(string),
+                oldType: "nvarchar(450)",
+                oldNullable: true);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Trips_AspNetUsers_id_organizer",
+                table: "Trips",
+                column: "id_organizer",
+                principalTable: "AspNetUsers",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
         }
     }
 }

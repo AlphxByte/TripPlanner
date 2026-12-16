@@ -1,0 +1,25 @@
+﻿@model TripPlanner.Models.Activity
+@{
+    ViewData["Title"] = "Șterge activitatea";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="text-danger mb-3">Ștergi această activitate?</h2>
+        <p>Se vor șterge și comentariile, fișierele media și atribuirile asociate.</p>
+        <dl class="row">
+            <dt class="col-sm-3">Titlu</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+            <dt class="col-sm-3">Început</dt>
+            <dd class="col-sm-9">@Model.StartDate.ToString("dd.MM.yyyy HH:mm")</dd>
+            <dt class="col-sm-3">Finalizare</dt>
+            <dd class="col-sm-9">@Model.EndDate.ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Șterge definitiv</button>
+            <a asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId"
+               class="btn btn-secondary">Anulează</a>
+        </form>
+    </div>
+</div>

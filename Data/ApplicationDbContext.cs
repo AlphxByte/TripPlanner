@@ -32,7 +32,7 @@ namespace TripPlanner.Data
                 .HasOne(ua => ua.User)
                 .WithMany()
                 .HasForeignKey(ua => ua.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // PK compusă pentru comentarii: (Id, ActivityId)
             builder.Entity<Comment>()
@@ -53,7 +53,6 @@ namespace TripPlanner.Data
         }
 
     
-
         public DbSet<Activity> Activities { get; set; }
         public DbSet<ActivityMedia> ActivityMedia { get; set; }
         public DbSet<UserActivity> UserActivities { get; set; }
