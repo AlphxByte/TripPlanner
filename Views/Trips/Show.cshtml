@@ -1,4 +1,7 @@
-﻿@model TripPlanner.Models.Trip
+﻿@using TripPlanner.Models
+@using Microsoft.AspNetCore.Identity
+@model TripPlanner.Models.Trip
+@inject UserManager<User> userManager
 
 @{
     ViewBag.Title = "Trip details";
@@ -14,6 +17,21 @@
 <div class="card">
 
     <partial name="_TripInfo" model="Model" />
+
+
+    @{
+        var currentUserId = userManager.GetUserId(User);
+        var isOrganizer = Model.OrganizerId == currentUserId;
+    }
+
+    <partial name="_Activities" model="new TripPlanner.ViewModels.TripActivitiesViewModel
+             {
+                 TripId = Model.Id,
+                 IsOrganizer = isOrganizer,
+                 Activities = Model.Activities ?? Enumerable.Empty<TripPlanner.Models.Activity>()
+             }" />
+    
+    
 
     @if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
         || ViewBag.IsAdmin == true)

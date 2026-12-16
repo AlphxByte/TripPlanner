@@ -55,6 +55,7 @@ namespace TripPlanner.Controllers
         public async Task<IActionResult> Show(int? id)
         {
             Trip? trip = await _db.Trips
+                                  .Include (t => t. Activities)
                                   .Include(t => t.Organizer)
                                   .Include(t => t.UsersTrips)
                                   .Where(t => t.Id == id)

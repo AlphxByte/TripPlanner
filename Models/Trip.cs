@@ -79,6 +79,14 @@ namespace TripPlanner.Models
         /// </summary>
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        /// <summary>
+        /// Navigation property to the UsersTrips entity.
+        /// </summary>
+        public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
+
+        public ICollection<Activity> Activities { get; set; } = new List<Activity>();
+
         
         /// <summary>
         /// Navigation property to the UsersTrips entity.

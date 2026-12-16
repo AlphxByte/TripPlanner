@@ -1,9 +1,12 @@
+using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Data.Seeders;
 using TripPlanner.Models;
+using TripPlanner.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +20,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+
 
 // Add Identity service and roles
 builder.Services
@@ -41,6 +46,20 @@ builder.Services
 builder.Services.AddControllersWithViews(options => 
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddRazorPages();
+
+// upload size limiter
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10 MB
+});
+
+ 
+builder.Services.Configure<FileStorageOptions>(
+    builder.Configuration.GetSection("FileStorage"));
+
+
+builder.Services.AddScoped<IFileService, FileService>();
+
 
 var app = builder.Build();
 

@@ -159,6 +159,109 @@ namespace TripPlanner.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.Activity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OrganizerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId");
+
+                    b.ToTable("Activities");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ActivityMedia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OriginalName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.ToTable("ActivityMedia");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id", "ActivityId");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.Property<int>("Id")
@@ -283,6 +386,22 @@ namespace TripPlanner.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.UserActivity", b =>
+                {
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ActivityId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserActivities");
             modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
                 {
                     b.Property<string>("UserId")
@@ -357,6 +476,47 @@ namespace TripPlanner.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.Activity", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Trip", "Trip")
+                        .WithMany("Activities")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ActivityMedia", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activity", "Activity")
+                        .WithMany("Media")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Comment", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activity", "Activity")
+                        .WithMany("Comments")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.HasOne("TripPlanner.Models.User", "Organizer")
@@ -367,6 +527,11 @@ namespace TripPlanner.Data.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.UserActivity", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activity", "Activity")
+                        .WithMany("AssignedUsers")
+                        .HasForeignKey("ActivityId")
             modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
                 {
                     b.HasOne("TripPlanner.Models.Trip", "Trip")
@@ -376,6 +541,12 @@ namespace TripPlanner.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("TripPlanner.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
                         .WithMany("UsersTrips")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -386,6 +557,18 @@ namespace TripPlanner.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.Activity", b =>
+                {
+                    b.Navigation("AssignedUsers");
+
+                    b.Navigation("Comments");
+
+                    b.Navigation("Media");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Trip", b =>
+                {
+                    b.Navigation("Activities");
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.Navigation("UsersTrips");
