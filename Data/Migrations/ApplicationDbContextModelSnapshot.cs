@@ -402,6 +402,8 @@ namespace TripPlanner.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserActivities");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
                 {
                     b.Property<string>("UserId")
@@ -532,11 +534,6 @@ namespace TripPlanner.Data.Migrations
                     b.HasOne("TripPlanner.Models.Activity", "Activity")
                         .WithMany("AssignedUsers")
                         .HasForeignKey("ActivityId")
-            modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
-                {
-                    b.HasOne("TripPlanner.Models.Trip", "Trip")
-                        .WithMany("UsersTrips")
-                        .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -547,6 +544,19 @@ namespace TripPlanner.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Activity");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Trip", "Trip")
+                        .WithMany("UsersTrips")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.User", "User")
                         .WithMany("UsersTrips")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -569,8 +579,7 @@ namespace TripPlanner.Data.Migrations
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.Navigation("Activities");
-            modelBuilder.Entity("TripPlanner.Models.Trip", b =>
-                {
+
                     b.Navigation("UsersTrips");
                 });
 
