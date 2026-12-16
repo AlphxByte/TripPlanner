@@ -197,7 +197,7 @@ namespace TripPlanner.Data.Migrations
 
                     b.HasIndex("TripId");
 
-                    b.ToTable("Activities");
+                    b.ToTable("Activities", (string)null);
                 });
 
             modelBuilder.Entity("TripPlanner.Models.ActivityMedia", b =>
@@ -230,7 +230,7 @@ namespace TripPlanner.Data.Migrations
 
                     b.HasIndex("ActivityId");
 
-                    b.ToTable("ActivityMedia");
+                    b.ToTable("ActivityMedia", (string)null);
                 });
 
             modelBuilder.Entity("TripPlanner.Models.Comment", b =>
@@ -259,7 +259,7 @@ namespace TripPlanner.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
@@ -308,7 +308,7 @@ namespace TripPlanner.Data.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Trips");
+                    b.ToTable("Trips", (string)null);
                 });
 
             modelBuilder.Entity("TripPlanner.Models.User", b =>
@@ -401,30 +401,7 @@ namespace TripPlanner.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserActivities");
-                });
-
-            modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
-                {
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)")
-                        .HasColumnName("id_user");
-
-                    b.Property<int>("TripId")
-                        .HasColumnType("int")
-                        .HasColumnName("id_trip");
-
-                    b.Property<DateTime>("JoinedAt")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("joined_at");
-
-                    b.HasKey("UserId", "TripId");
-
-                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("UserId", "TripId"), false);
-
-                    b.HasIndex("TripId");
-
-                    b.ToTable("UsersTrips");
+                    b.ToTable("UserActivities", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -522,9 +499,8 @@ namespace TripPlanner.Data.Migrations
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.HasOne("TripPlanner.Models.User", "Organizer")
-                        .WithMany("OrganizedTrips")
-                        .HasForeignKey("OrganizerId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .WithMany()
+                        .HasForeignKey("OrganizerId");
 
                     b.Navigation("Organizer");
                 });
@@ -548,25 +524,6 @@ namespace TripPlanner.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("TripPlanner.Models.UserTrip", b =>
-                {
-                    b.HasOne("TripPlanner.Models.Trip", "Trip")
-                        .WithMany("UsersTrips")
-                        .HasForeignKey("TripId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("TripPlanner.Models.User", "User")
-                        .WithMany("UsersTrips")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Trip");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("TripPlanner.Models.Activity", b =>
                 {
                     b.Navigation("AssignedUsers");
@@ -579,15 +536,6 @@ namespace TripPlanner.Data.Migrations
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.Navigation("Activities");
-
-                    b.Navigation("UsersTrips");
-                });
-
-            modelBuilder.Entity("TripPlanner.Models.User", b =>
-                {
-                    b.Navigation("OrganizedTrips");
-
-                    b.Navigation("UsersTrips");
                 });
 #pragma warning restore 612, 618
         }
