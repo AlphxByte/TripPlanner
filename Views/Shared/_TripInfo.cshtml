@@ -1,6 +1,12 @@
-﻿@model TripPlanner.Models.Trip
+﻿@using Microsoft.AspNetCore.Identity
+@using TripPlanner.Models
+@inject UserManager<User> UserManager
+@model TripPlanner.Models.Trip
 
-<div class="card-body">
+@{
+    var isOrganizer = UserManager.GetUserId(User) == Model.OrganizerId;
+}
+<div class="card-body mt-1">
 
     <h3 class="card-title alert-success py-3 px-3 rounded-2">@Model.Title</h3>
 
@@ -15,10 +21,10 @@
         <div><i class="bi bi-geo-alt"></i> @Model.Destination</div>
 
         @* TO DO: Link to organizer profile *@
-        <div><i class="bi bi-person"></i>@Model.Organizer?.UserName</div>
+        <div><i class="bi bi-person"></i> @(isOrganizer ? "Me" : Model.Organizer?.UserName) </div>
 
         @* TO DO: Participants count *@
-
+        <div><i class="bi bi-people"></i> @(Model.UsersTrips?.Count ?? 0) </div>
        
     </div>
 

@@ -2,6 +2,8 @@
 
 @{
     ViewBag.Title = "Add a new trip";
+
+    var minDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
 }
 
 <h2 class="text-center mt-5">Create a trip</h2>
@@ -36,7 +38,7 @@
                 <div class="form-group">
                     <label asp-for="StartDate" class="form-label">Start date and time</label>
                     <br />
-                    <input asp-for="StartDate" class="form-control" />
+                    <input asp-for="StartDate" asp-format="{0:yyyy-MM-ddTHH:mm:ss}" min="@minDate" class="form-control" />
                     <span asp-validation-for="StartDate" class="text-danger"></span>
                     <br /><br />
                 </div>
@@ -44,7 +46,7 @@
                 <div class="form-group">
                     <label asp-for="EndDate" class="form-label">End date and time</label>
                     <br />
-                    <input asp-for="EndDate" class="form-control" />
+                    <input asp-for="EndDate" asp-format="{0:yyyy-MM-ddTHH:mm:ss}" min="@minDate" class="form-control" />
                     <span asp-validation-for="EndDate" class="text-danger"></span>
                     <br /><br />
                 </div>

@@ -70,7 +70,7 @@ namespace TripPlanner.Models
         /// </summary>
 
         [Column("end_date")]
-        [Required(ErrorMessage = "Start date is required")]
+        [Required(ErrorMessage = "End date is required")]
         [DateGreaterThan(nameof(StartDate), ErrorMessage = "End date must be after start date.")]
         public DateTime EndDate { get; set; }
 
@@ -80,10 +80,17 @@ namespace TripPlanner.Models
         [Column("created_at")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Remove comment after implementing UsersTrips
-        //public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
+        /// <summary>
+        /// Navigation property to the UsersTrips entity.
+        /// </summary>
+        public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
 
         public ICollection<Activity> Activities { get; set; } = new List<Activity>();
 
+        
+        /// <summary>
+        /// Navigation property to the UsersTrips entity.
+        /// </summary>
+        public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
     }
 }
