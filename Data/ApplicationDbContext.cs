@@ -22,7 +22,7 @@ namespace TripPlanner.Data
             base.OnModelCreating(builder);
 
             builder.Entity<UserActivity>()
-       .HasKey(ua => new { ua.ActivityId, ua.UserId });
+                .HasKey(ua => new { ua.ActivityId, ua.UserId });
 
             builder.Entity<UserActivity>()
                 .HasOne(ua => ua.Activity)
