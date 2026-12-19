@@ -6,9 +6,9 @@ using TripPlanner.Models;
 
 namespace TripPlanner.Data.Seeders
 {
-    public static class UserSeeder
+    public class UserSeeder
     {
-        public static async Task Initialize(
+        public static async Task SeedData(
             IServiceProvider serviceProvider,
             IConfiguration configuration
         )
@@ -16,41 +16,49 @@ namespace TripPlanner.Data.Seeders
             using (var context = new ApplicationDbContext(
                 serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>()))
             {
+                ILogger<UserSeeder> logger = serviceProvider.GetRequiredService<ILogger<UserSeeder>>();
+
                 // Add roles
                 if (!context.Roles.Any())
                 {
                     context.Roles.AddRange(
                         new IdentityRole
                         {
-                            Id = "0926214c-c587-414b-8a02-7020679f1b50",
+                            Id = Guid.NewGuid().ToString(),
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new IdentityRole
                         {
-                            Id = "0926214c-c587-414b-8a02-7020679f1b51",
-                            Name = "Organizer",
-                            NormalizedName = "ORGANIZER"
-                        },
-                        new IdentityRole
-                        {
-                            Id = "0926214c-c587-414b-8a02-7020679f1b52",
+                            Id = Guid.NewGuid().ToString(),
                             Name = "User",
                             NormalizedName = "USER"
                         }
                     );
+
+                    context.SaveChanges();
+                    logger.LogInformation("User roles seeded!");
                 }
 
-                var userManager = serviceProvider.GetRequiredService<UserManager<User>>();
-                string adminEmail = "admin@gmail.com";
-
-                // Add admin account if it doesn't exists
-                if (await userManager.FindByEmailAsync(adminEmail) == null)
+                if (!context.Users.Any())
                 {
+                    var userManager = serviceProvider.GetRequiredService<UserManager<User>>();
+                    var passwordHasher = new PasswordHasher<User>();
+
+                    // Get admin credentials
+                    string adminId = Guid.NewGuid().ToString();
+                    string? adminEmail = configuration["Accounts:Admin:Email"];
+                    string? adminPassword = configuration["Accounts:Admin:Password"];
+                    if (adminEmail == null || adminPassword == null)
+                    {
+                        throw new Exception("Admin email or password not found.");
+                    }
+
+                    // Add admin account
                     context.Users.AddRange(
                         new User
                         {
-                            Id = "f327f111-26e9-4aa5-ac88-c4de8529b525",
+                            Id = adminId,
                             UserName = "admin",
                             DisplayName = "admin",
                             IsBlocked = false,
@@ -58,20 +66,75 @@ namespace TripPlanner.Data.Seeders
                             Email = adminEmail,
                             NormalizedEmail = adminEmail.ToUpper(),
                             EmailConfirmed = true,
-                            PasswordHash = "AQAAAAIAAYagAAAAEOxFSHbKIfCRfrUaabZoPQcWSGXINLfDa9fQNWKBlPxncoh22a6BTrRrUpArxHxNCA=="
+                            PasswordHash = passwordHasher.HashPassword(null!, adminPassword)
                         }
                     );
+
+                    // Get admin role
+                    IdentityRole? adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
+                    if (adminRole == null)
+                    {
+                        throw new Exception("Admin role not found.");
+                    }
 
                     context.UserRoles.AddRange(
                         new IdentityUserRole<string>
                         {
-                            RoleId = "0926214c-c587-414b-8a02-7020679f1b50",
-                            UserId = "f327f111-26e9-4aa5-ac88-c4de8529b525"
+                            RoleId = adminRole.Id,
+                            UserId = adminId
                         }
                     );
-                }
 
-                context.SaveChanges();
+                    logger.LogInformation("Admin account seeded!");
+
+                    // Get user role
+                    IdentityRole? userRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == "User");
+                    if (userRole == null)
+                    {
+                        throw new Exception("User role not found.");
+                    }
+
+                    // Get user password
+                    string? userPassword = configuration["Accounts:UserAccounts:Password"];
+                    if (userPassword == null)
+                    {
+                        throw new Exception("User password not found.");
+                    }
+
+                    // Add sample user accounts
+                    for (int i = 1; i <= 100; ++i)
+                    {
+                        string userId = Guid.NewGuid().ToString();
+                        string userEmail = "test" + i + "@gmail.com";
+                        string userName = "test" + i;
+
+                        context.Users.AddRange(
+                            new User
+                            {
+                                Id = userId,
+                                UserName = userName,
+                                DisplayName = "test",
+                                IsBlocked = false,
+                                NormalizedUserName = userName.ToUpper(),
+                                Email = userEmail,
+                                NormalizedEmail = userEmail.ToUpper(),
+                                EmailConfirmed = true,
+                                PasswordHash = passwordHasher.HashPassword(null!, userPassword)
+                            }
+                        );
+
+                        context.UserRoles.AddRange(
+                            new IdentityUserRole<string>
+                            {
+                                RoleId = userRole.Id,
+                                UserId = userId
+                            }
+                        );
+                    }
+
+                    context.SaveChanges();
+                    logger.LogInformation("User accounts seeded!");
+                }
             }
         }
     }
