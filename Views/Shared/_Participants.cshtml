@@ -1,15 +1,15 @@
 ﻿@model Trip
 
-<div class="d-grid">
-	<div class="row table-header">
-		<div class="col">
-			<div class="member-count">
-				<i class="bi bi-people"></i>
-				<span> @ViewBag.MemberCount Participants </span>
-			</div>
-		</div>
+<div class="d-grid data-table">
+    <div class="row data-table-header">
+        <div class="col">
+            <div class="data-table-title">
+                <i class="bi bi-people"></i>
+                <span> @ViewBag.MemberCount Participants </span>
+            </div>
+        </div>
 
-		<div class="d-flex flex-row col justify-content-end">
+        <div class="d-flex flex-row col justify-content-end">
 			<ul class="pagination">
 				@if (ViewBag.CurrentPage != 1)
 				{
@@ -23,62 +23,53 @@
 					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage + 1)"> Next </a></li>
 				}
 			</ul>
-		</div>
-	</div>
+        </div>
+    </div>
 
-	<div class="row table-column-names">
-		<div class="col"> Name </div>
-		<div class="col"> Username </div>
-		<div class="col"> Role </div>
+    <div class="row data-table-columns">
+        <div class="col"> Name </div>
+        <div class="col"> Username </div>
 		<div class="col"> Email </div>
-		<div class="col"> Joined on</div>
-	</div>
+        <div class="col"> Role </div>
+		<div class="col"> Status </div>
+        <div class="col"> Joined on </div>
+    </div>
 
-	<div class="row member-list">
-
-		@foreach (var member in ViewBag.Members)
-		{
-			if (member.User.Id == ViewBag.Organizer.Id)
+    <div class="row data-table-body">
+        @foreach (var member in ViewBag.Members)
+        {
+			string rowHighlight = "";
+			@if (member.User.Id == ViewBag.Organizer.Id)
 			{
-				<div class="row table-row organizer-row">
-					<div class="col">
-						@ViewBag.Organizer.DisplayName
-					</div>
-					<div class="col">
-						@ViewBag.Organizer.UserName
-					</div>
-					<div class="col">
-						Organizer
-					</div>
-					<div class="col">
-						@ViewBag.Organizer.Email
-					</div>
-					<div class="col">
-						@Model.CreatedAt
-					</div>
-				</div>
+				rowHighlight = "row-highlight-success";
 			}
-			else
+			else if (member.User.IsBlocked)
 			{
-				<div class="row table-row member-row">
-					<div class="col">
-						@member.User.DisplayName
-					</div>
-					<div class="col">
-						@member.User.UserName
-					</div>
-					<div class="col">
-						Member
-					</div>
-					<div class="col">
-						@member.User.Email
-					</div>
-					<div class="col">
-						@member.JoinedAt
-					</div>
-				</div>
+				rowHighlight = "row-highlight-danger";
 			}
-		}
 
-		</div>
+			<div class="row data-table-row @rowHighlight">
+				<div class="col" data-label="Name"> @member.User.DisplayName </div>
+				<div class="col" data-label="Username"> @member.User.UserName </div>
+				<div class="col" data-label="Email"> @member.User.Email </div>
+				@if (member.User.Id == ViewBag.Organizer.Id)
+				{
+					<div class="col" data-label="Role"> Organizer </div>
+				}
+				else
+				{
+					<div class="col" data-label="Role"> Member </div>
+				}
+				@if (member.User.IsBlocked == true)
+				{
+					<div class="col" data-label="Status"> Blocked </div>
+				}
+				else
+				{
+					<div class="col" data-label="Status"> Available </div>
+				}
+				<div class="col" data-label="Joined on"> @member.JoinedAt </div>
+			</div>
+        }
+    </div>
 </div>

@@ -1,0 +1,43 @@
+﻿.app-modal .modal-content {
+    border: 0;
+    border-radius: .75rem;
+    box-shadow: 0 1rem 3rem rgba(33, 43, 54, .25);
+    overflow: hidden;
+}
+
+.app-modal .modal-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.app-modal .modal-title {
+    font-weight: 600;
+}
+
+.app-modal .modal-body {
+    padding: 1.25rem;
+}
+
+.app-modal .form-label {
+    color: #5b6673;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.app-modal .form-control {
+    padding: .6rem .75rem;
+    border-radius: .5rem;
+}
+
+.app-modal .modal-footer {
+    padding: .75rem 1.25rem;
+    background: #f4f6f9;
+    border-top: 1px solid #edf0f3;
+}
+
+    .app-modal .modal-footer .btn {
+        min-width: 6rem;
+        font-weight: 600;
+    }

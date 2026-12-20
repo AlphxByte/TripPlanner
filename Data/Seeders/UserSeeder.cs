@@ -8,6 +8,9 @@ namespace TripPlanner.Data.Seeders
 {
     public class UserSeeder
     {
+        const int USER_ACCOUNTS_COUNT = 100;
+        const int BLOCKED_USER_ACCOUNTS_COUNT = 10;
+
         public static async Task SeedData(
             IServiceProvider serviceProvider,
             IConfiguration configuration
@@ -101,8 +104,26 @@ namespace TripPlanner.Data.Seeders
                         throw new Exception("User password not found.");
                     }
 
+                    Random random = new Random();
+                    bool[] isBlocked = new bool[USER_ACCOUNTS_COUNT + 1];
+                    for (int i = 1; i <= USER_ACCOUNTS_COUNT; ++i)
+                    {
+                        isBlocked[i] = false;
+                    }
+
+                    for (int i = 1; i <= BLOCKED_USER_ACCOUNTS_COUNT; ++i)
+                    {
+                        int blockedUser;
+                        do
+                        {
+                            blockedUser = random.Next(1, USER_ACCOUNTS_COUNT + 1);
+                        } while (isBlocked[blockedUser]);
+
+                        isBlocked[blockedUser] = true;
+                    }
+
                     // Add sample user accounts
-                    for (int i = 1; i <= 100; ++i)
+                    for (int i = 1; i <= USER_ACCOUNTS_COUNT; ++i)
                     {
                         string userId = Guid.NewGuid().ToString();
                         string userEmail = "test" + i + "@gmail.com";
@@ -114,7 +135,7 @@ namespace TripPlanner.Data.Seeders
                                 Id = userId,
                                 UserName = userName,
                                 DisplayName = "test",
-                                IsBlocked = false,
+                                IsBlocked = isBlocked[i],
                                 NormalizedUserName = userName.ToUpper(),
                                 Email = userEmail,
                                 NormalizedEmail = userEmail.ToUpper(),

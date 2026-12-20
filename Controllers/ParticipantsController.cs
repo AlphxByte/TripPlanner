@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
+using TripPlanner.ViewModels;
 
 namespace TripPlanner.Controllers
 {
@@ -11,6 +12,7 @@ namespace TripPlanner.Controllers
     {
         private readonly ApplicationDbContext _db;
         private readonly UserManager<User> _userManager;
+        private const int MEMBERS_PER_PAGE = 10;
 
         public ParticipantsController(
             ApplicationDbContext dbContext,
@@ -84,46 +86,17 @@ namespace TripPlanner.Controllers
                                 .Select(t => t.Organizer)
                                 .FirstOrDefaultAsync();
 
-            var members = await _db.Users
-                            .Join(
-                                _db.UsersTrips,
-                                u => u.Id,
-                                ut => ut.UserId,
-                                (u, ut) => new
-                                {
-                                    User = u,
-                                    TripId = ut.TripId,
-                                    JoinedAt = ut.JoinedAt
-                                }
-                            )
-                            .Join(
-                                _db.Trips,
-                                ut => ut.TripId,
-                                t => t.Id,
-                                (ut, t) => new
-                                { 
-                                    User = ut.User,
-                                    TripId = ut.TripId,
-                                    JoinedAt = ut.JoinedAt
-                                }
-                            )
-                            .Where(x => x.TripId == id && x.User != organizer)
-                            .OrderBy(x => x.JoinedAt)
-                            .Select(x => new
-                            {
-                                User = x.User,
-                                JoinedAt = x.JoinedAt
-                            })
-                            .ToListAsync();   
-
-            ViewBag.CurrentUser = _userManager.GetUserId(User);
-            ViewBag.Organizer = organizer;
-            int memberCount = members.Count + 1;
-            ViewBag.MemberCount = memberCount;
+            // Get trip members
+            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!);
 
             // Pagination settings
-            const int MEMBERS_PER_PAGE = 10;
+            int memberCount = members.Count + 1; // Count the organizer as a member too
             int lastPage = (int)Math.Ceiling((double)memberCount / MEMBERS_PER_PAGE);
+
+            // Members information
+            ViewBag.CurrentUser = _userManager.GetUserId(User);
+            ViewBag.Organizer = organizer;
+            ViewBag.MemberCount = memberCount;
 
             // Adjust the current page value.
             int currentPage;
@@ -140,7 +113,7 @@ namespace TripPlanner.Controllers
             int offset = (currentPage - 1) * MEMBERS_PER_PAGE;
 
             // Add the organizer to be the first in the members list.
-            members.Insert(0, new
+            members.Insert(0, new TripMemberViewModel
             {
                 User = organizer!,
                 JoinedAt = trip.CreatedAt
@@ -149,7 +122,7 @@ namespace TripPlanner.Controllers
                                      .Take(MEMBERS_PER_PAGE);
             ViewBag.LastPage = lastPage;
             ViewBag.CurrentPage = currentPage;
-            ViewBag.BaseUrl = "/Participants/ShowParticipants/" + id + "/?page";
+            ViewBag.BaseUrl = "/Participants/ShowParticipants/" + id + "?page";
 
             return View(trip);
         }
@@ -169,7 +142,7 @@ namespace TripPlanner.Controllers
         /// </returns>
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> AddMember(int id, string? userName)
+        public async Task<IActionResult> AddMember(int id, string? userName, int page = 1)
         {
             // Get the trip with the id given.
             Trip? trip = await _db.Trips.FirstOrDefaultAsync(t => t.Id == id);
@@ -186,13 +159,16 @@ namespace TripPlanner.Controllers
                 return Forbid();
             }
 
+            // Adjust the current page
+            int currentPage = Math.Max(1, page);
+
             // Search for the user with the username given.
             User? user = await _db.Users.FirstOrDefaultAsync(u => u.UserName == userName);
             if (user == null)
             {
                 TempData["message"] = "The user with the user name " + userName + " doesn't exist.";
                 TempData["messageType"] = "alert-danger";
-                return RedirectToAction("ShowParticipants", new { id });
+                return RedirectToAction("ShowParticipants", new { id, page = currentPage });
             }
             string userId = await _userManager.GetUserIdAsync(user);
 
@@ -201,7 +177,7 @@ namespace TripPlanner.Controllers
             {
                 TempData["message"] = "You cannot add yourself.";
                 TempData["messageType"] = "alert-danger";
-                return RedirectToAction("ShowParticipants", new { id });
+                return RedirectToAction("ShowParticipants", new { id, page = currentPage });
             }
 
             // Chack if the user is already a member
@@ -212,7 +188,7 @@ namespace TripPlanner.Controllers
             {
                 TempData["message"] = "The user " + userName + " is already in the member list.";
                 TempData["messageType"] = "alert-warning";
-                return RedirectToAction("ShowParticipants", new { id });
+                return RedirectToAction("ShowParticipants", new { id, page = currentPage });
             }
 
             // Add the user to the member list.
@@ -227,7 +203,21 @@ namespace TripPlanner.Controllers
             TempData["message"] = "User added!";
             TempData["messageType"] = "alert-success";
 
-            return RedirectToAction("ShowParticipants", new { id });
+            // Get the organizer and the member list for the trip.
+            User? organizer = await _db.Trips
+                                .Where(t => t.Id == id)
+                                .Select(t => t.Organizer)
+                                .FirstOrDefaultAsync();
+
+            // Get trip members
+            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!);
+            // If the added user needs a new page redirect the organizer to the new last page
+            if (members.Count % MEMBERS_PER_PAGE == 0)
+            {
+                currentPage++;
+            }
+
+            return RedirectToAction("ShowParticipants", new { id, page = currentPage });
         }
 
         /// <summary>
@@ -245,7 +235,7 @@ namespace TripPlanner.Controllers
         /// </returns>
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> RemoveMember(int id, string? userName)
+        public async Task<IActionResult> RemoveMember(int id, string? userName, int page = 1)
         {
             // Get the trip with the id given.
             Trip? trip = await _db.Trips.FirstOrDefaultAsync(t => t.Id == id);
@@ -262,13 +252,16 @@ namespace TripPlanner.Controllers
                 return Forbid();
             }
 
+            // Adjust the current page
+            int currentPage = Math.Max(1, page);
+
             // Search for the user with the username given.
             User? user = await _db.Users.FirstOrDefaultAsync(u => u.UserName == userName);
             if (user == null)
             {
                 TempData["message"] = "User with the user name " + userName + " doesn't exist.";
                 TempData["messageType"] = "alert-danger";
-                return RedirectToAction("ShowParticipants", new { id });
+                return RedirectToAction("ShowParticipants", new { id, page = currentPage });
             }
             string userId = await _userManager.GetUserIdAsync(user);
 
@@ -277,7 +270,7 @@ namespace TripPlanner.Controllers
             {
                 TempData["message"] = "You cannot remove yourself.";
                 TempData["messageType"] = "alert-danger";
-                return RedirectToAction("ShowParticipants", new { id });
+                return RedirectToAction("ShowParticipants", new { id, page = currentPage });
             }
 
             // Check if the user is in the member list.
@@ -288,7 +281,7 @@ namespace TripPlanner.Controllers
             {
                 TempData["message"] = "User with the user name " + userName + " is not a member.";
                 TempData["messageType"] = "alert-danger";
-                return RedirectToAction("ShowParticipants", new { id });
+                return RedirectToAction("ShowParticipants", new { id, page = currentPage });
             }
 
             // Remove the user from the assigned activities
@@ -304,7 +297,60 @@ namespace TripPlanner.Controllers
             TempData["message"] = "User removed!";
             TempData["messageType"] = "alert-success";
 
-            return RedirectToAction("ShowParticipants", new { id });
+            // Get the organizer and the member list for the trip.
+            User? organizer = await _db.Trips
+                                .Where(t => t.Id == id)
+                                .Select(t => t.Organizer)
+                                .FirstOrDefaultAsync();
+
+            // Get trip members
+            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!);
+            // If the removed user was on the last page alone redirect the organizer to the previous page
+            if (members.Count % MEMBERS_PER_PAGE == MEMBERS_PER_PAGE - 1)
+            {
+                currentPage--;
+            }
+
+            return RedirectToAction("ShowParticipants", new { id, page = currentPage });
+        }
+
+        [NonAction]
+        private async Task<List<TripMemberViewModel>> GetTripMembers(int tripId, User organizer)
+        {
+            return await _db.Users
+                            .Join(
+                                _db.UsersTrips,
+                                u => u.Id,
+                                ut => ut.UserId,
+                                (u, ut) => new
+                                {
+                                    User = u,
+                                    IsBlocked = u.IsBlocked,
+                                    TripId = ut.TripId,
+                                    JoinedAt = ut.JoinedAt
+                                }
+                            )
+                            .Join(
+                                _db.Trips,
+                                ut => ut.TripId,
+                                t => t.Id,
+                                (ut, t) => new
+                                {
+                                    User = ut.User,
+                                    IsBlocked = ut.User.IsBlocked,
+                                    TripId = ut.TripId,
+                                    JoinedAt = ut.JoinedAt
+                                }
+                            )
+                            .Where(x => x.TripId == tripId && x.User != organizer)
+                            .OrderBy(x => x.JoinedAt)
+                            .Select(x => new TripMemberViewModel
+                            {
+                                User = x.User,
+                                IsBlocked = x.User.IsBlocked,
+                                JoinedAt = x.JoinedAt
+                            })
+                            .ToListAsync();
         }
     }
 }
