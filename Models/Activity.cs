@@ -7,11 +7,11 @@ public class Activity
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Titlul este obligatoriu")]
+    [Required(ErrorMessage = "Title is required")]
     [StringLength(50)]
     public string Title { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Descrierea este obligatorie")]
+    [Required(ErrorMessage = "Description is required")]
     [StringLength(1000)]
     public string Description { get; set; } = string.Empty;
 

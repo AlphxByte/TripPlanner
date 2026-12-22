@@ -6,7 +6,9 @@ public class FileUploadResult
     public string? Error { get; init; }
     public string? Url { get; init; }          // ex: "/uploads/images/abc123.jpg"
     public string? OriginalName { get; init; } // ex: "poza_munte.jpg"
+
 }
+    
 
 public interface IFileService
 {

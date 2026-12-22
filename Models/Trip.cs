@@ -88,9 +88,6 @@ namespace TripPlanner.Models
         public ICollection<Activity> Activities { get; set; } = new List<Activity>();
 
         
-        /// <summary>
-        /// Navigation property to the UsersTrips entity.
-        /// </summary>
-        public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
+     
     }
 }

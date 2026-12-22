@@ -30,10 +30,10 @@
                  IsOrganizer = isOrganizer,
                  Activities = Model.Activities ?? Enumerable.Empty<TripPlanner.Models.Activity>()
              }" />
-    
-    
 
-    @if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
+    
+    
+@if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
         || ViewBag.IsAdmin == true)
     {
         <hr />
@@ -60,5 +60,5 @@
             <a class="btn btn-outline-primary" asp-controller="Participants" asp-action="ShowParticipants" asp-route-id="@Model.Id"> Show Participants </a>
         }
     </div>
-    
+
 </div>

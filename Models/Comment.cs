@@ -13,6 +13,8 @@ public class Comment
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public DateTime? UpdatedAt { get; set; }
+
     public string UserId { get; set; } = string.Empty;
     public User User { get; set; } = null!;
 

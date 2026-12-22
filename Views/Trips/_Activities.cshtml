@@ -2,19 +2,19 @@
 
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4>Activități</h4>
+    <h4>Activities</h4>
     @if (Model.IsOrganizer)
     {
         <a asp-controller="Activities" asp-action="New"
-           asp-route-tripId="@Model.TripId" class="btn btn-primary btn-sm">
-            Adaugă activitate
+            asp-route-tripId="@Model.TripId" class="btn btn-primary btn-sm">
+            Add Activity
         </a>
     }
 </div>
 
 @if (!Model.Activities.Any())
 {
-    <p class="text-muted">Nu există activități încă pentru această călătorie.</p>
+    <p class="text-muted">There are no activities for this trip yet.</p>
 }
 
 @foreach (var activity in Model.Activities.OrderBy(a => a.StartDate))
@@ -24,25 +24,64 @@
             <div class="d-flex justify-content-between">
                 <h5 class="card-title mb-1">@activity.Title</h5>
                 <span class="badge @(activity.Status switch
-                      {
-                          ActivityStatus.ToDo => "bg-secondary",
-                          ActivityStatus.InProgress => "bg-warning text-dark",
-                          _ => "bg-success"
-                      })">@activity.Status</span>
+                        {
+                            ActivityStatus.ToDo => "bg-secondary",
+                            ActivityStatus.InProgress => "bg-warning text-dark",
+                            _ => "bg-success"
+                        })">@activity.Status</span>
             </div>
             <p class="card-text">@activity.Description</p>
+       
             <p class="text-muted small mb-2">
                 <i class="bi bi-calendar3"></i>
                 @activity.StartDate.ToString("dd.MM.yyyy HH:mm") – @activity.EndDate.ToString("dd.MM.yyyy HH:mm")
             </p>
+            @if (activity.Media.Any())
+            {
+                <div class="row g-2 mb-2">
+                    @foreach (var m in activity.Media)
+                    {
+                        <div class="col-md-4">
+                            @switch (m.MediaType)
+                            {
+                                case MediaType.Image:
+                                    <img src="@m.Url" alt="@m.OriginalName"
+                                         class="img-fluid rounded" style="max-height:200px" />
+                                    break;
+
+                                case MediaType.UploadedVideo:
+                                    <video controls class="w-100 rounded" style="max-height:200px">
+                                        <source src="@m.Url" />
+                                    </video>
+                                    break;
+
+                                case MediaType.EmbeddedVideo:
+                                    <div class="ratio ratio-16x9">
+                                        <iframe src="@m.Url" title="Video"
+                                                allowfullscreen
+                                                style="border:0"></iframe>
+                                    </div>
+                                    break;
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            <a asp-controller="Activities"
+               asp-action="Show"
+               asp-route-id="@activity.Id"
+               class="btn btn-success btn-sm">
+                Show activity details
+            </a>
 
             @if (Model.IsOrganizer)
             {
                 <a asp-controller="Activities" asp-action="Edit" asp-route-id="@activity.Id"
-                   class="btn btn-outline-primary btn-sm">Editează</a>
+                   class="btn btn-outline-primary btn-sm">Edit</a>
                 <a asp-controller="Activities" asp-action="Delete" asp-route-id="@activity.Id"
-                   class="btn btn-outline-danger btn-sm">Șterge</a>
+                   class="btn btn-outline-danger btn-sm">Delete</a>
             }
         </div>
     </div>
 }
+
