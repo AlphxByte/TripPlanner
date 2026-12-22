@@ -65,16 +65,6 @@ builder.Services.AddScoped<IFileService, FileService>();
 
 var app = builder.Build();
 
-//app.Use(async (ctx, next) =>
-//{
-//    Console.WriteLine($"[REQ] {ctx.Request.Method} {ctx.Request.Path} len={ctx.Request.ContentLength}");
-//    await next();
-//    Console.WriteLine($"[RES] {ctx.Response.StatusCode}");
-//});
-
-//app.Lifetime.ApplicationStopping.Register(() => Console.WriteLine("[STOP] aplicația se oprește"));
-//AppDomain.CurrentDomain.UnhandledException += (s, e) => Console.WriteLine($"[FATAL] {e.ExceptionObject}");
-
 
 // Create user accounts
 using (var scope = app.Services.CreateScope())
@@ -97,7 +87,7 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseStaticFiles();
+//app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

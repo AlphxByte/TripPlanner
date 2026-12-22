@@ -41,6 +41,10 @@ namespace TripPlanner.Data
                 .HasKey(c => new { c.Id, c.ActivityId });
 
             builder.Entity<Comment>()
+                .Property(c => c.Id)
+                .ValueGeneratedOnAdd();
+
+            builder.Entity<Comment>()
                 .HasOne(c => c.Activity)
                 .WithMany(a => a.Comments)
                 .HasForeignKey(c => c.ActivityId)

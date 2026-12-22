@@ -56,22 +56,6 @@ public class CommentsController : Controller
         return RedirectToAction("Show", "Activities", new { id = vm.ActivityId });
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Edit(int id, int activityId)
-    {
-        var comment = await _context.Comments
-            .FirstOrDefaultAsync(c => c.Id == id && c.ActivityId == activityId);
-        if (comment == null) return NotFound();
-
-        if (comment.UserId != _userManager.GetUserId(User)) return Forbid();
-
-        return View(new CommentViewModel
-        {
-            Id = comment.Id,
-            ActivityId = comment.ActivityId,
-            Content = comment.Content
-        });
-    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -82,11 +66,12 @@ public class CommentsController : Controller
         if (comment == null) return NotFound();
 
         if (comment.UserId != _userManager.GetUserId(User)) return Forbid();
-        if (!ModelState.IsValid) return View(vm);
-
-        comment.Content = vm.Content;
-        comment.UpdatedAt = DateTime.UtcNow;
-        await _context.SaveChangesAsync();
+        if (ModelState.IsValid && !string.IsNullOrWhiteSpace(vm.Content) && vm.Content.Length <= 2000)
+        {
+            comment.Content = vm.Content;
+            comment.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
 
         return RedirectToAction("Show", "Activities", new { id = comment.ActivityId });
     }

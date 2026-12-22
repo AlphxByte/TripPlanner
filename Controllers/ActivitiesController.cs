@@ -5,12 +5,13 @@ using TripPlanner.Data;
 using TripPlanner.Models;
 using TripPlanner.ViewModels;
 using TripPlanner.Services;
+using Microsoft.AspNetCore.Authorization;
 
 
 
 namespace TripPlanner.Controllers;
 
-
+[Authorize]
 public class ActivitiesController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -219,15 +220,20 @@ public class ActivitiesController : Controller
                 .ThenInclude(c => c.User)
             .FirstOrDefaultAsync(a => a.Id == id);
 
-        if (activity == null)
-            return NotFound();
-
+        if (activity == null) return NotFound();
 
         var currentUserId = _userManager.GetUserId(User);
-        ViewBag.IsOrganizer = activity.OrganizerId == currentUserId;
+        var isOrganizer = activity.Trip!.OrganizerId == currentUserId;
+        var isMember = isOrganizer || await _context.UsersTrips
+            .AnyAsync(ut => ut.TripId == activity.TripId && ut.UserId == currentUserId);
+
+
+        ViewBag.IsOrganizer = isOrganizer;
+        ViewBag.CanComment = isMember;
         ViewBag.CurrentUserId = currentUserId;
 
         return View(activity);
+  
     }
 
 
@@ -264,4 +270,98 @@ public class ActivitiesController : Controller
         return RedirectToAction("Show", "Trips", new { id = activity.TripId });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Assign(int id)
+    {
+        var activity = await _context.Activities
+            .Include(a => a.AssignedUsers)
+            .FirstOrDefaultAsync(a => a.Id == id);
+        if (activity == null) return NotFound();
+
+        if (activity.OrganizerId != _userManager.GetUserId(User)) return Forbid();
+
+        var participants = await _context.UsersTrips
+            .Where(ut => ut.TripId == activity.TripId)
+            .Include(ut => ut.User)
+            .ToListAsync();
+
+        var assignedIds = activity.AssignedUsers.Select(ua => ua.UserId).ToHashSet();
+
+        var vm = new AssignActivityViewModel
+        {
+            ActivityId = activity.Id,
+            ActivityTitle = activity.Title,
+            TripId = activity.TripId,
+            participants = participants.Select(p => new ParticipantOption
+            {
+                UserId = p.UserId!,
+                DisplayName = p.User?.DisplayName ?? p.User?.UserName ?? "necunoscut",
+                IsAssigned = assignedIds.Contains(p.UserId!)
+            }).ToList()
+        };
+
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Assign(int id, List<string>? selectedUserIds)
+    {
+        var activity = await _context.Activities
+            .Include(a => a.AssignedUsers)
+            .FirstOrDefaultAsync(a => a.Id == id);
+        if (activity == null) return NotFound();
+
+        if (activity.OrganizerId != _userManager.GetUserId(User)) return Forbid();
+
+        selectedUserIds ??= new List<string>();
+
+        // S2-15: acceptăm doar userii care chiar sunt participanți ai călătoriei,
+        // indiferent ce ar fi trimis manual în request
+        var validParticipantIds = await _context.UsersTrips
+            .Where(ut => ut.TripId == activity.TripId)
+            .Select(ut => ut.UserId!)
+            .ToListAsync();
+
+        var toAssign = selectedUserIds.Where(uid => validParticipantIds.Contains(uid)).ToHashSet();
+        var currentlyAssigned = activity.AssignedUsers.Select(ua => ua.UserId).ToHashSet();
+
+        var toRemove = activity.AssignedUsers.Where(ua => !toAssign.Contains(ua.UserId)).ToList();
+        _context.UserActivities.RemoveRange(toRemove);
+
+        foreach (var uid in toAssign.Except(currentlyAssigned))
+        {
+            _context.UserActivities.Add(new UserActivity
+            {
+                ActivityId = activity.Id,
+                UserId = uid,
+                AssignedAt = DateTime.UtcNow
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction("Show", new { id = activity.Id });
+    }
+
+
+    [HttpGet]
+    public async Task<IActionResult> MyActivities()
+    {
+        var userId = _userManager.GetUserId(User);
+
+        var activities = await _context.Activities
+             .Include(a => a.Trip)
+            .Where(a => a.AssignedUsers.Any(ua => ua.UserId == userId))
+            .Where(a => _context.UsersTrips.Any(ut => ut.UserId == userId && ut.TripId == a.TripId))
+            .OrderBy(a => a.StartDate)
+            .ToListAsync();
+
+        if (!activities.Any())
+        {
+            ViewBag.Message = "You haven't been assigned to any activities yet.";
+            ViewBag.Alert = "alert-info";
+        }
+
+        return View(activities);
+    }
 }
