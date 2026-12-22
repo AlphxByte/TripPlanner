@@ -36,7 +36,7 @@ namespace TripPlanner.Controllers
         /// for users not part of the trip.
         /// </returns>
         [HttpGet]
-        [Authorize(Roles = "Admin,Organizer,User")]
+        [Authorize(Roles = "Admin,User")]
         public async Task<IActionResult> ShowParticipants(int id)
         {
             if (TempData.ContainsKey("message"))
@@ -290,6 +290,12 @@ namespace TripPlanner.Controllers
                 TempData["messageType"] = "alert-danger";
                 return RedirectToAction("ShowParticipants", new { id });
             }
+
+            // Remove the user from the assigned activities
+            List<UserActivity>? userActivities = await _db.UserActivities
+                                                    .Where(ua => ua.UserId == userId)
+                                                    .ToListAsync();
+            _db.UserActivities.RemoveRange(userActivities);
 
             // Remove the user from the member list.
             _db.UsersTrips.Remove(userTrip);

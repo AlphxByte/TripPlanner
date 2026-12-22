@@ -21,8 +21,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-
-
 // Add Identity service and roles
 builder.Services
     .AddDefaultIdentity<User>(options =>
@@ -34,6 +32,8 @@ builder.Services
         options.Password.RequiredLength = 8;
         options.Password.RequireDigit = true;
         options.Password.RequireNonAlphanumeric = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
 
         // Lockout settings
         options.Lockout.MaxFailedAccessAttempts = 5;
@@ -53,21 +53,27 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10 MB
 });
 
- 
 builder.Services.Configure<FileStorageOptions>(
     builder.Configuration.GetSection("FileStorage"));
 
-
 builder.Services.AddScoped<IFileService, FileService>();
-
 
 var app = builder.Build();
 
-// Create user accounts
+// Seed data
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-    await UserSeeder.Initialize(services, app.Configuration);
+    IServiceProvider serviceProvider = scope.ServiceProvider;
+    ILogger<Program> logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+    try
+    {
+        await UserSeeder.SeedData(serviceProvider, app.Configuration);
+    }
+    catch (Exception e)
+    {
+        logger.LogError(e, "Failed to seed user accounts.");
+    }
 }
 
 // Configure the HTTP request pipeline.
