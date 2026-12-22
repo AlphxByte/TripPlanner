@@ -37,6 +37,7 @@ namespace TripPlanner.Controllers
         {
             var trips = await _db.Trips
                                  .Include(t => t.Organizer)
+                                 .Include(t => t.UsersTrips)
                                  .OrderBy(t => t.StartDate)
                                  .ToListAsync();
 
@@ -191,8 +192,7 @@ namespace TripPlanner.Controllers
                 TempData["messageType"] = "alert-danger";
                 return RedirectToAction("Index");
             }
-            // TO DO: remove comment after UsersTrips is implemented
-            // _db.UsersTrips.RemoveRange(trip.UsersTrips);
+
             _db.Trips.Remove(trip);
             await _db.SaveChangesAsync();
             TempData["message"] = "Trip has been successfully deleted.";
