@@ -35,11 +35,10 @@ namespace TripPlanner.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var trips = await _db.Trips
+            var trips = _db.Trips
                                  .Include(t => t.Organizer)
                                  .Include(t => t.UsersTrips)
-                                 .OrderBy(t => t.StartDate)
-                                 .ToListAsync();
+                                 .OrderBy(t => t.StartDate);
 
             ViewBag.Trips = trips;
 
@@ -48,6 +47,63 @@ namespace TripPlanner.Controllers
                 ViewBag.Message = TempData["message"];
                 ViewBag.Alert = TempData["messageType"];
             }
+
+            var search = HttpContext.Request.Query["search"].ToString().Trim();
+
+            if (search != "")
+            {
+                List<int> tripIds = await _db.Trips
+                                             .Where(t => t.Title.Contains(search)
+                                                       || t.Description.Contains(search))
+                                             .Select(t => t.Id)
+                                             .ToListAsync();
+
+                trips = _db.Trips.Where(t => tripIds.Contains(t.Id))
+                                  .Include(t => t.Organizer)
+                                  .Include(t => t.UsersTrips)
+                                  .OrderBy(t => t.StartDate)
+                                  .ThenBy(t => t.Id);
+            }
+
+            ViewBag.SearchString = search;
+
+            int _perPage = 4;
+
+            int totalItems = await trips.CountAsync();
+
+            int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
+
+            if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
+            {
+                currentPage = 1;
+            }
+
+            if (lastPage > 0 && currentPage > lastPage)
+            {
+                currentPage = lastPage;
+            }
+
+            var offset = (currentPage - 1) * _perPage;
+
+            var paginatedTrips = await trips.Skip(offset)
+                                              .Take(_perPage)
+                                              .ToListAsync();
+
+            ViewBag.lastPage = lastPage;
+            ViewBag.CurrentPage = currentPage;
+
+            ViewBag.Trips = paginatedTrips;
+
+            if (search != "")
+            {
+                ViewBag.PaginationBaseUrl = "/Trips/Index/?search="
+                                            + Uri.EscapeDataString(search) + "&page";
+            }
+            else
+            {
+                ViewBag.PaginationBaseUrl = "/Trips/Index/?page";
+            }
+
 
             return View();
         }

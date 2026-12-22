@@ -15,6 +15,10 @@ namespace TripPlanner.Data.Migrations
                 table: "UserActivities");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_UserActivities_AspNetUsers_UserId",
+                table: "UserActivities");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_UsersTrips_AspNetUsers_id_user",
                 table: "UsersTrips");
 

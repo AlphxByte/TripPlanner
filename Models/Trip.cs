@@ -86,5 +86,7 @@ namespace TripPlanner.Models
         public virtual ICollection<UserTrip> UsersTrips { get; set; } = new List<UserTrip>();
 
         public ICollection<Activity> Activities { get; set; } = new List<Activity>();
+
+        public virtual ICollection<TripItem> TripsItems { get; set; } = new List<TripItem>();
     }
 }
