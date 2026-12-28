@@ -54,16 +54,66 @@ body {
   text-align: start;
 }
 
-.hero-section {
-    background: radial-gradient(circle at top right, rgba(13, 110, 253, 0.08), transparent 45%), radial-gradient(circle at bottom left, rgba(25, 135, 84, 0.05), transparent 40%), #ffffff;
-}
-
-.tracking-tight {
-    letter-spacing: -0.025em;
-}
-
 .max-w-600 {
     max-width: 600px;
+}
+
+.hero-section {
+    background: radial-gradient(circle at top right, rgba(13, 110, 253, 0.08), transparent 45%), radial-gradient(circle at bottom left, rgba(25, 135, 84, 0.06), transparent 40%);
+}
+
+.hero-visual {
+    max-width: 520px;
+    padding: 2rem 0.5rem;
+}
+
+.hero-main-card {
+    position: relative;
+    z-index: 2;
+}
+
+.floating-pill {
+    position: absolute;
+    z-index: 3;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    animation: floatSlow 4s ease-in-out infinite;
+}
+
+.pill-1 {
+    top: 0;
+    left: -18px;
+}
+
+.pill-2 {
+    bottom: 8px;
+    left: -24px;
+    animation-delay: 1.2s;
+}
+
+.pill-3 {
+    top: 40%;
+    right: -20px;
+    animation-delay: 2.1s;
+}
+
+@keyframes floatSlow {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.step-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .card-hover {
@@ -75,22 +125,29 @@ body {
         box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.08) !important;
     }
 
-.example-banner {
-    height: 150px;
-    background-size: cover;
-    background-position: center;
+.preview-stack {
+    max-width: 440px;
 }
 
-.banner-rome {
-    background: linear-gradient(135deg, rgba(13, 110, 253, 0.85), rgba(102, 16, 242, 0.85));
+.preview-card-sm {
+    font-size: 0.8rem;
 }
 
-.banner-alps {
-    background: linear-gradient(135deg, rgba(25, 135, 84, 0.85), rgba(13, 202, 240, 0.85));
-}
+    .preview-card-sm h6 {
+        font-size: 0.9rem;
+    }
 
-.banner-tokyo {
-    background: linear-gradient(135deg, rgba(220, 53, 69, 0.85), rgba(253, 126, 20, 0.85));
+    .preview-card-sm .badge {
+        font-size: 0.68rem;
+    }
+
+.examples-thinking-img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    transform: scale(1.30);
+    transform-origin: bottom center;
+    object-position: bottom center;
 }
 
 .avatar-circle {
@@ -100,7 +157,7 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.85rem;
-    flex-shrink: 0;
 }
+

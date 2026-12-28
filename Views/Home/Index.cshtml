@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Trip Planner — Plan Smarter, Travel Better";
+    ViewData["FullWidth"] = true;
     var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
 }
 
@@ -9,104 +10,264 @@
         <div class="row align-items-center g-5">
             <!-- Left: Value Prop & Auth CTAs -->
             <div class="col-lg-6 text-center text-lg-start">
-                <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3 fw-semibold">
-                    <i class="bi bi-compass me-1"></i> Your Personal Travel Hub
-                </span>
+
                 <h1 class="display-4 fw-bold tracking-tight mb-3 text-dark">
                     Plan every detail of your next <span class="text-primary">adventure.</span>
                 </h1>
                 <p class="lead text-secondary mb-4">
-                    Organize day-by-day itineraries, track trip activities and keep details in one secure dashboard.
+                    From city breaks to mountain hikes and summer camps: every participant knows what to do, what to pack, and when it's due. All in one place, powered by an AI itinerary summary.
                 </p>
 
                 <!-- Auth-aware CTA Buttons -->
-                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
-                    @if (isAuthenticated)
-                    {
-                        <p class="lead text-info mb-4">
-                            Interested in joining a Trip? Check out what other people have planned!
-                        </p>
-
-                        <a asp-controller="Trips" asp-action="Index" class="btn btn-primary btn-lg px-3 shadow-sm">
-                            <i class="bi bi-map me-2"></i> Show me
+                @if (isAuthenticated)
+                {
+                    <div class="row g-3 mb-4 text-start">
+                        <div class="col-sm-6">
+                            <p class="small text-muted mb-2">Want to see what others have planned?</p>
+                            <a asp-controller="Trips" asp-action="Index" class="btn btn-primary btn-lg w-100 shadow-sm">
+                                <i class="bi bi-map me-2"></i>Browse Trips
+                            </a>
+                        </div>
+                        <div class="col-sm-6">
+                            <p class="small text-muted mb-2">Ready to organize your own trip?</p>
+                            <a asp-controller="Trips" asp-action="New" class="btn btn-outline-dark btn-lg w-100">
+                                <i class="bi bi-plus-circle me-2"></i>Create New Trip
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4 shadow-sm">
+                            <i class="bi bi-person-plus me-2"></i>Sign Up Free
                         </a>
-
-                        <p class="lead text-info mb-4">
-                            Want to create and manage your own Trip? Become an Organizer in just a few clicks!
-                        </p>
-
-                        <a asp-controller="Trips" asp-action="New" class="btn btn-outline-dark btn-lg px-3">
-                            <i class="bi bi-plus-circle me-2"></i>Create New Trip
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-lg px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Log In
                         </a>
-                    }
-                    else
-                    {
-
-                        <p class="lead text-info mb-4">
-                            New here? Create an account for free!
-                        </p>
-
-                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-3 shadow-sm">
-                            <i class="bi bi-person-plus me-2"></i> Sign Up
-                        </a>
-
-                        <p class="lead text-info mb-4">
-                            Already have an account? Sign in to keep track of your Trips!
-                        </p>
-
-                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark btn-lg px-3">
-                            <i class="bi bi-box-arrow-in-right me-2"></i> Log In
-                        </a>
-                    }
-                </div>
+                    </div>
+                    <p class="small text-muted mb-4">
+                        Already have an account? Sign in to keep track of your trips and assigned tasks.
+                    </p>
+                }
 
                 <div class="d-flex flex-wrap gap-3 gap-sm-4 justify-content-center justify-content-lg-start text-muted small">
-                    <span><i class="bi bi-lock-fill text-primary me-1"></i> Private &amp; secure trips</span>
+                    <span><i class="bi bi-people-fill text-primary me-1"></i> Group collaboration</span>
+                    <span><i class="bi bi-stars text-primary me-1"></i> AI summary included</span>
                     <span><i class="bi bi-phone text-primary me-1"></i> Mobile friendly</span>
-                    <span><i class="bi bi-check-circle-fill text-success me-1"></i> Free to get started</span>
                 </div>
             </div>
 
-            <!-- Right: Mock Preview Card -->
+            <!-- Right: Visual Composition with Floating Elements & Preview Card -->
             <div class="col-lg-6">
-                <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 px-4">
-                        <span class="fw-semibold"><i class="bi bi-airplane-engines me-2 text-primary"></i>Sample Dashboard Preview</span>
-                        <span class="badge bg-secondary-subtle text-dark">Sign in to unlock</span>
+                <div class="hero-visual position-relative mx-auto">
+                    <!-- Floating suggestion pills -->
+                    <div class="floating-pill pill-1 shadow-sm bg-white rounded-pill px-3 py-2 small fw-semibold text-dark d-none d-sm-flex align-items-center gap-2">
+                        <i class="bi bi-backpack2-fill text-success fs-5"></i>
+                        <span>7/10 items packed</span>
                     </div>
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
-                            <div>
-                                <h6 class="fw-bold mb-0">5 Days in Rome</h6>
-                                <small class="text-muted"><i class="bi bi-calendar-event me-1"></i>May 12 – May 17 &bull; 2 Travelers</small>
-                            </div>
-                            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">€1,240 Budget</span>
-                        </div>
-
-                        <div class="list-group list-group-flush small">
-                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-geo-alt-fill text-danger me-2"></i><strong>Day 1:</strong> Colosseum &amp; Roman Forum</span>
-                                <span class="text-muted">09:30</span>
-                            </div>
-                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-cup-hot-fill text-warning me-2"></i><strong>Day 2:</strong> Trastevere Food Walk</span>
-                                <span class="text-muted">13:00</span>
-                            </div>
-                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-building text-primary me-2"></i><strong>Day 3:</strong> Vatican Museums &amp; St. Peter's</span>
-                                <span class="text-muted">10:00</span>
-                            </div>
-                        </div>
-
-                        @if (!isAuthenticated)
-                        {
-                            <div class="mt-4 pt-2 text-center">
-                                <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-primary w-100 rounded-3">
-                                    <i class="bi bi-lock me-1"></i>Log in to create and edit your own trips
-                                </a>
-                            </div>
-                        }
+                    <div class="floating-pill pill-2 shadow-sm bg-white rounded-pill px-3 py-2 small fw-semibold text-dark d-none d-sm-flex align-items-center gap-2">
+                        <i class="bi bi-train-front-fill text-primary fs-5"></i>
+                        <span>Train tickets • <span class="text-success">Done</span></span>
                     </div>
+                    <div class="floating-pill pill-3 shadow-sm bg-white rounded-pill px-3 py-2 small fw-semibold text-dark d-none d-sm-flex align-items-center gap-2">
+                        <i class="bi bi-stars text-warning fs-5"></i>
+                        <span>AI summary updated</span>
+                    </div>
+
+                    <!-- Dashboard Preview Card -->
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white hero-main-card">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 px-4">
+                            <span class="fw-semibold">
+                                <i class="bi bi-airplane-engines me-2 text-primary"></i>Trip Preview
+                            </span>
+                            <span class="badge bg-primary">In Progress</span>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                                <div>
+                                    <h6 class="fw-bold mb-1">City Break in Rome</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar-event me-1"></i>May 12 – May 17 &bull; <i class="bi bi-people ms-1 me-1"></i>4 Travelers
+                                    </small>
+                                </div>
+                                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 rounded-pill">
+                                    <i class="bi bi-geo-alt-fill me-1"></i>Italy
+                                </span>
+                            </div>
+
+                            <!-- Mini Activity List with Status -->
+                            <div class="list-group list-group-flush small mb-3">
+                                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Book accommodation</span>
+                                    <span class="badge bg-success-subtle text-success">Completed</span>
+                                </div>
+                                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-hourglass-split text-warning me-2"></i>Buy train tickets</span>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">In Progress</span>
+                                </div>
+                                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-circle text-secondary me-2"></i>Visit the Art Museum</span>
+                                    <span class="badge bg-secondary-subtle text-secondary">To Do</span>
+                                </div>
+                            </div>
+
+                            <!-- Mini Object / Location Tags -->
+                            <div class="d-flex flex-wrap gap-2 pt-2 border-top small text-muted">
+                                <span class="badge bg-light text-dark border"><i class="bi bi-camera me-1 text-danger"></i>Colosseum</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-compass me-1 text-primary"></i>Bucegi</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-cup-hot me-1 text-warning"></i>Trastevere</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-bandaid me-1 text-success"></i>First Aid Kit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 border-top">
+    <div class="container py-lg-4">
+        <div class="text-center max-w-600 mx-auto mb-5">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2 fw-semibold">Simple &amp; Clear</span>
+            <h2 class="fw-bold">How Trip Planner works</h2>
+            <p class="text-muted mb-0">Go from a messy group chat idea to a fully organized itinerary in four quick steps.</p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 card-hover text-center text-lg-start">
+                    <div class="step-icon bg-primary-subtle text-primary mb-3 mx-auto mx-lg-0">
+                        <i class="bi bi-plus-lg fs-4"></i>
+                    </div>
+                    <span class="text-primary fw-bold small mb-1">Step 1</span>
+                    <h5 class="fw-bold mb-2">Create a trip</h5>
+                    <p class="text-secondary small mb-0">
+                        Add a title, destination, dates, and description. You automatically become the organizer and can invite participants.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 card-hover text-center text-lg-start">
+                    <div class="step-icon bg-warning-subtle text-warning-emphasis mb-3 mx-auto mx-lg-0">
+                        <i class="bi bi-list-task fs-4"></i>
+                    </div>
+                    <span class="text-warning-emphasis fw-bold small mb-1">Step 2</span>
+                    <h5 class="fw-bold mb-2">Add activities</h5>
+                    <p class="text-secondary small mb-0">
+                        Break down plans into scheduled activities, attach images or videos, and assign tasks to group members.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 card-hover text-center text-lg-start">
+                    <div class="step-icon bg-success-subtle text-success mb-3 mx-auto mx-lg-0">
+                        <i class="bi bi-backpack2 fs-4"></i>
+                    </div>
+                    <span class="text-success fw-bold small mb-1">Step 3</span>
+                    <h5 class="fw-bold mb-2">Pack &amp; update status</h5>
+                    <p class="text-secondary small mb-0">
+                        Everyone updates task progress, leaves comments, and marks items as packed on the shared checklist.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 card-hover text-center text-lg-start">
+                    <div class="step-icon bg-info-subtle text-info-emphasis mb-3 mx-auto mx-lg-0">
+                        <i class="bi bi-stars fs-4"></i>
+                    </div>
+                    <span class="text-info-emphasis fw-bold small mb-1">Step 4</span>
+                    <h5 class="fw-bold mb-2">Instant AI summary</h5>
+                    <p class="text-secondary small mb-0">
+                        The AI assistant gives you a quick overview of what is completed and what still needs attention before departure.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pros and Cons Section -->
+<section id="pros-cons" class="bg-light py-5 border-top border-bottom">
+    <div class="container py-lg-4">
+        <div class="text-center max-w-600 mx-auto mb-5">
+            <h2 class="fw-bold">Pros and current limitations</h2>
+            <p class="text-muted mb-0">A transparent look at what Trip Planner does well and what isn't included yet.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Pros -->
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="step-icon bg-success-subtle text-success me-3">
+                            <i class="bi bi-hand-thumbs-up-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-0">Advantages</h4>
+                            <small class="text-muted">Why it works great for group travel</small>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled d-grid gap-3 mb-0">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span><strong>Clear ownership:</strong> every activity has a status (<em>To Do</em>, <em>In Progress</em>, <em>Completed</em>) and an assigned member.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span><strong>Shared packing list:</strong> see in real time which items are missing and who is bringing each one (e.g., tent, first aid kit).</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span><strong>Personal dashboard:</strong> quick filters for upcoming trips and activities with approaching deadlines.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span><strong>Centralized media &amp; comments:</strong> photos, YouTube/Vimeo embeds, and chronological discussions right on each activity.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <span><strong>Built-in AI summary:</strong> check overall trip readiness at a glance without scrolling through every single task.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Cons / Limitations -->
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="step-icon bg-danger-subtle text-danger me-3">
+                            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-0">Limitations</h4>
+                            <small class="text-muted">Things to keep in mind in the current version</small>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled d-grid gap-3 mb-0">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-dash-circle-fill text-danger mt-1"></i>
+                            <span><strong>Account required for actions:</strong> guests can only view the landing page; joining or editing trips requires signing in.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-dash-circle-fill text-danger mt-1"></i>
+                            <span><strong>Organizer-controlled management:</strong> only the trip creator can manage participants, delete activities, or remove packing list items.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-dash-circle-fill text-danger mt-1"></i>
+                            <span><strong>No direct bookings or payments:</strong> the app organizes plans and tasks, but doesn't purchase tickets or split expenses automatically.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-dash-circle-fill text-danger mt-1"></i>
+                            <span><strong>Requires internet access:</strong> as a web application, you need to be online to sync task statuses and generate AI summaries.</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -114,103 +275,129 @@
 </section>
 
 <!-- Example Trips Section -->
-<section id="examples" class="bg-light py-5 border-top border-bottom">
-    <div class="container py-lg-4">
-        <div class="text-center max-w-600 mx-auto mb-5">
-            <h2 class="fw-bold">See what you can plan</h2>
-            <p class="text-muted mb-0">Explore a few example itineraries built with Trip Planner. Log in to save, customize, and manage your own.</p>
+<section id="examples" class="pt-4 pb-0 overflow-hidden">
+    <div class="container pt-lg-2 pb-0">
+        <div class="text-center max-w-600 mx-auto mb-3">
+            <h2 class="fw-bold mb-1">See what you can plan</h2>
+            <p class="text-muted small mb-0">Explore a couple of example itineraries built with Trip Planner. Sign in to create and customize your own.</p>
         </div>
 
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            <!-- Example 1 -->
-            <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden card-hover">
-                    <div class="example-banner banner-rome p-4 text-white d-flex flex-column justify-content-end">
-                        <span class="badge bg-white text-dark align-self-start mb-2">City Break</span>
-                        <h5 class="fw-bold mb-0">Weekend in Lisbon</h5>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between text-muted small mb-3">
-                            <span><i class="bi bi-clock me-1"></i>3 Days</span>
-                            <span><i class="bi bi-list-check me-1"></i>12 Stops</span>
-                            <span><i class="bi bi-wallet2 me-1"></i>€580 Est.</span>
+        <div class="row align-items-end g-4">
+            <!-- Stânga: Cele două carduri compacte + butonul Start planning -->
+            <div class="col-lg-6 pb-4">
+                <div class="d-flex flex-column gap-2 preview-stack mx-auto">
+                    <!-- Example Card 1 -->
+                    <div class="card border-0 shadow rounded-4 overflow-hidden bg-white card-hover preview-card-sm">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 px-3">
+                            <span class="fw-semibold">
+                                <i class="bi bi-airplane-engines me-2 text-primary"></i>City Break
+                            </span>
+                            <span class="badge bg-primary">In Progress</span>
                         </div>
-                        <p class="card-text text-secondary small mb-4">
-                            Tram 28, Alfama viewpoints, Belém pastries, and a sunset river cruise—organized hour by hour.
-                        </p>
-                        <div class="mt-auto">
-                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-sm w-100">
-                                <i class="bi bi-lock me-1"></i>Sign In to Use Template
-                            </a>
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                <div>
+                                    <h6 class="fw-bold mb-0">City Break in Rome</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>5 Days &bull; 12 Activities &bull; 7/10 Packed
+                                    </small>
+                                </div>
+                                <span class="badge bg-info-subtle text-info-emphasis px-2 py-1 rounded-pill">
+                                    <i class="bi bi-geo-alt-fill me-1"></i>Italy
+                                </span>
+                            </div>
+
+                            <div class="list-group list-group-flush mb-2">
+                                <div class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Book accommodation</span>
+                                    <span class="badge bg-success-subtle text-success">Completed</span>
+                                </div>
+                                <div class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-hourglass-split text-warning me-2"></i>Colosseum tickets</span>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">In Progress</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-1 pt-2 border-top">
+                                <span class="badge bg-light text-dark border"><i class="bi bi-camera me-1 text-danger"></i>Colosseum</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-cup-hot me-1 text-warning"></i>Trastevere</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-building me-1 text-primary"></i>Vatican</span>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Example Card 2 -->
+                    <div class="card border-0 shadow rounded-4 overflow-hidden bg-white card-hover preview-card-sm">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 px-3">
+                            <span class="fw-semibold">
+                                <i class="bi bi-compass me-2 text-success"></i>Mountain Trip
+                            </span>
+                            <span class="badge bg-success">Ready to Go</span>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                <div>
+                                    <h6 class="fw-bold mb-0">Bucegi Mountains Hike</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>3 Days &bull; 8 Activities &bull; 10/10 Packed
+                                    </small>
+                                </div>
+                                <span class="badge bg-success-subtle text-success-emphasis px-2 py-1 rounded-pill">
+                                    <i class="bi bi-geo-alt-fill me-1"></i>Romania
+                                </span>
+                            </div>
+
+                            <div class="list-group list-group-flush mb-2">
+                                <div class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Buy train tickets</span>
+                                    <span class="badge bg-success-subtle text-success">Completed</span>
+                                </div>
+                                <div class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Pack tent &amp; first aid kit</span>
+                                    <span class="badge bg-success-subtle text-success">Completed</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-1 pt-2 border-top">
+                                <span class="badge bg-light text-dark border"><i class="bi bi-tree me-1 text-success"></i>Bucegi</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-bandaid me-1 text-danger"></i>First Aid Kit</span>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-battery-charging me-1 text-primary"></i>Portable Charger</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Butonul -->
+                <div class="text-center mt-3">
+                    <a asp-controller="@(isAuthenticated ? "Trips" : "Account")"
+                       asp-action="@(isAuthenticated ? "New" : "Register")"
+                       class="btn btn-primary px-4 py-2 shadow-sm">
+                        <i class="bi bi-compass me-2"></i>Start planning
+                    </a>
                 </div>
             </div>
 
-            <!-- Example 2 -->
-            <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden card-hover">
-                    <div class="example-banner banner-alps p-4 text-white d-flex flex-column justify-content-end">
-                        <span class="badge bg-white text-dark align-self-start mb-2">Road Trip</span>
-                        <h5 class="fw-bold mb-0">Alpine Escape</h5>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between text-muted small mb-3">
-                            <span><i class="bi bi-clock me-1"></i>7 Days</span>
-                            <span><i class="bi bi-list-check me-1"></i>21 Stops</span>
-                            <span><i class="bi bi-wallet2 me-1"></i>€1,650 Est.</span>
-                        </div>
-                        <p class="card-text text-secondary small mb-4">
-                            Scenic mountain passes, cabin stays, hiking trail notes, and fuel stops tracked in one place.
-                        </p>
-                        <div class="mt-auto">
-                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-sm w-100">
-                                <i class="bi bi-lock me-1"></i>Sign In to Use Template
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Example 3 -->
-            <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden card-hover">
-                    <div class="example-banner banner-tokyo p-4 text-white d-flex flex-column justify-content-end">
-                        <span class="badge bg-white text-dark align-self-start mb-2">International</span>
-                        <h5 class="fw-bold mb-0">Tokyo &amp; Kyoto</h5>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between text-muted small mb-3">
-                            <span><i class="bi bi-clock me-1"></i>10 Days</span>
-                            <span><i class="bi bi-list-check me-1"></i>34 Stops</span>
-                            <span><i class="bi bi-wallet2 me-1"></i>€2,400 Est.</span>
-                        </div>
-                        <p class="card-text text-secondary small mb-4">
-                            Shinkansen train times, neighborhood food spots, temple visits, and hotel check-in details.
-                        </p>
-                        <div class="mt-auto">
-                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-sm w-100">
-                                <i class="bi bi-lock me-1"></i>Sign In to Use Template
-                            </a>
-                        </div>
-                    </div>
-                </div>
+            <!-- Dreapta: Imaginea lipită jos -->
+            <div class="col-lg-6 text-center align-self-end">
+                <img src="~/images/thinking-man.png"
+                     alt="Traveler thinking about what trip to plan"
+                     class="img-fluid d-block mx-auto examples-thinking-img" />
             </div>
         </div>
     </div>
 </section>
 
 <!-- Testimonials Section -->
-<section id="testimonials" class="py-5">
+<section id="testimonials" class="bg-light py-5 border-top">
     <div class="container py-lg-4">
         <div class="text-center max-w-600 mx-auto mb-5">
             <h2 class="fw-bold">Loved by organized travelers</h2>
-            <p class="text-muted mb-0">See how people use Trip Planner to cut the stress out of planning.</p>
+            <p class="text-muted mb-0">See how groups use Trip Planner to cut the stress out of planning.</p>
         </div>
 
         <div class="row row-cols-1 row-cols-md-3 g-4">
             <div class="col">
-                <div class="card h-100 border-0 bg-light rounded-4 p-4">
+                <div class="card h-100 border-0 bg-white shadow-sm rounded-4 p-4">
                     <div class="text-warning mb-2">
                         <i class="bi bi-star-fill"></i>
                         <i class="bi bi-star-fill"></i>
@@ -219,20 +406,20 @@
                         <i class="bi bi-star-fill"></i>
                     </div>
                     <p class="text-secondary small flex-grow-1">
-                        "I used to juggle five different spreadsheets and email threads for every vacation. Now our entire group itinerary and budget live in one place."
+                        "I used to scroll through hundreds of messages just to figure out who was bringing what. With the shared packing list, we spotted the missing first aid kit instantly."
                     </p>
                     <div class="d-flex align-items-center mt-3">
                         <div class="avatar-circle bg-primary text-white me-3">AM</div>
                         <div>
                             <h6 class="fw-bold mb-0 small">Andrei M.</h6>
-                            <small class="text-muted">Planned 6 trips</small>
+                            <small class="text-muted">Organizer • 6 trips</small>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="col">
-                <div class="card h-100 border-0 bg-light rounded-4 p-4">
+                <div class="card h-100 border-0 bg-white shadow-sm rounded-4 p-4">
                     <div class="text-warning mb-2">
                         <i class="bi bi-star-fill"></i>
                         <i class="bi bi-star-fill"></i>
@@ -241,20 +428,20 @@
                         <i class="bi bi-star-fill"></i>
                     </div>
                     <p class="text-secondary small flex-grow-1">
-                        "Super clean on mobile when I'm actually walking around a new city. Opening the day's schedule takes two seconds."
+                        "The personal dashboard is super clean on mobile. I can open the app and immediately see which tasks are assigned to me and what's due next."
                     </p>
                     <div class="d-flex align-items-center mt-3">
                         <div class="avatar-circle bg-success text-white me-3">EL</div>
                         <div>
                             <h6 class="fw-bold mb-0 small">Elena L.</h6>
-                            <small class="text-muted">Solo traveler</small>
+                            <small class="text-muted">Member • City breaks</small>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="col">
-                <div class="card h-100 border-0 bg-light rounded-4 p-4">
+                <div class="card h-100 border-0 bg-white shadow-sm rounded-4 p-4">
                     <div class="text-warning mb-2">
                         <i class="bi bi-star-fill"></i>
                         <i class="bi bi-star-fill"></i>
@@ -263,13 +450,13 @@
                         <i class="bi bi-star-half"></i>
                     </div>
                     <p class="text-secondary small flex-grow-1">
-                        "Having our flights, check-in times, and estimated costs right next to each other saved us from overbooking a single day."
+                        "The AI summary saved us the night before departure—it clearly flagged two unfinished tasks so we didn't miss our museum booking."
                     </p>
                     <div class="d-flex align-items-center mt-3">
                         <div class="avatar-circle bg-dark text-white me-3">DK</div>
                         <div>
                             <h6 class="fw-bold mb-0 small">Daniel K.</h6>
-                            <small class="text-muted">Family trip planner</small>
+                            <small class="text-muted">Organizer • Summer camps</small>
                         </div>
                     </div>
                 </div>
@@ -282,7 +469,7 @@
 <section class="py-5 bg-primary text-white">
     <div class="container text-center py-3">
         <h2 class="fw-bold mb-2">Ready to organize your next trip?</h2>
-        <p class="mb-4 opacity-75">Create your free account in seconds and keep every itinerary neatly saved.</p>
+        <p class="mb-4 opacity-75">Create your free account in seconds and keep your whole group aligned.</p>
         <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
             @if (isAuthenticated)
             {
