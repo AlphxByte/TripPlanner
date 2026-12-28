@@ -1,10 +1,16 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Linq.Expressions;
 using TripPlanner.Data;
 using TripPlanner.Models;
+using TripPlanner.Models.Filters;
+using TripPlanner.Models.Sorters;
 using TripPlanner.ViewModels;
+using static System.Net.WebRequestMethods;
 
 namespace TripPlanner.Controllers
 {
@@ -54,7 +60,7 @@ namespace TripPlanner.Controllers
                 return NotFound();
             }
 
-            // Get the current logged in user
+            // Get the current logged in user.
             string userId = _userManager.GetUserId(User)!;
             User? user = await _userManager.FindByIdAsync(userId);
             if (user == null)
@@ -62,13 +68,17 @@ namespace TripPlanner.Controllers
                 return NotFound();
             }
 
+            // Get the applied filters and sorting options.
+            UserFilter filter = GetUserFilter();
+            UserSorter sorter = GetUserSorter();
+
             // Check for permission to view the participants list.
             bool isOrganizer = _userManager.GetUserId(User) == trip.OrganizerId;
 
             // Check if the user is a member of this trip.
             UserTrip? userTrip = await _db.UsersTrips
-                .Include(ut => ut.User)
-                .FirstOrDefaultAsync(ut => ut.UserId == user.Id && ut.TripId == trip.Id);
+                                    .Include(ut => ut.User)
+                                    .FirstOrDefaultAsync(ut => ut.UserId == user.Id && ut.TripId == trip.Id);
 
             bool isTripMember = userTrip != null;
             bool isAdmin = User.IsInRole("Admin");
@@ -87,10 +97,10 @@ namespace TripPlanner.Controllers
                                 .FirstOrDefaultAsync();
 
             // Get trip members
-            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!);
+            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!, filter, sorter);
 
             // Pagination settings
-            int memberCount = members.Count + 1; // Count the organizer as a member too
+            int memberCount = members.Count;
             int lastPage = (int)Math.Ceiling((double)memberCount / MEMBERS_PER_PAGE);
 
             // Members information
@@ -111,18 +121,13 @@ namespace TripPlanner.Controllers
             }
 
             int offset = (currentPage - 1) * MEMBERS_PER_PAGE;
-
-            // Add the organizer to be the first in the members list.
-            members.Insert(0, new TripMemberViewModel
-            {
-                User = organizer!,
-                JoinedAt = trip.CreatedAt
-            });
             ViewBag.Members = members.Skip(offset)
                                      .Take(MEMBERS_PER_PAGE);
             ViewBag.LastPage = lastPage;
             ViewBag.CurrentPage = currentPage;
-            ViewBag.BaseUrl = "/Participants/ShowParticipants/" + id + "?page";
+
+            // Construct the base url based on if any filters or sorting options are applied 
+            ViewBag.BaseUrl = ConstructUrl(id, filter, sorter);
 
             return View(trip);
         }
@@ -210,7 +215,12 @@ namespace TripPlanner.Controllers
                                 .FirstOrDefaultAsync();
 
             // Get trip members
-            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!);
+            List<TripMemberViewModel> members = await GetTripMembers(
+                id, 
+                organizer!, 
+                new UserFilter(),
+                new UserSorter()
+            );
             // If the added user needs a new page redirect the organizer to the new last page
             if (members.Count % MEMBERS_PER_PAGE == 0)
             {
@@ -304,7 +314,12 @@ namespace TripPlanner.Controllers
                                 .FirstOrDefaultAsync();
 
             // Get trip members
-            List<TripMemberViewModel> members = await GetTripMembers(id, organizer!);
+            List<TripMemberViewModel> members = await GetTripMembers(
+                id, 
+                organizer!, 
+                new UserFilter(),
+                new UserSorter()
+            );
             // If the removed user was on the last page alone redirect the organizer to the previous page
             if (members.Count % MEMBERS_PER_PAGE == MEMBERS_PER_PAGE - 1)
             {
@@ -315,9 +330,14 @@ namespace TripPlanner.Controllers
         }
 
         [NonAction]
-        private async Task<List<TripMemberViewModel>> GetTripMembers(int tripId, User organizer)
+        private async Task<List<TripMemberViewModel>> GetTripMembers(
+            int tripId, 
+            User organizer,
+            UserFilter filter,
+            UserSorter sorter
+        )
         {
-            return await _db.Users
+            var members = _db.Users
                             .Join(
                                 _db.UsersTrips,
                                 u => u.Id,
@@ -342,15 +362,225 @@ namespace TripPlanner.Controllers
                                     JoinedAt = ut.JoinedAt
                                 }
                             )
-                            .Where(x => x.TripId == tripId && x.User != organizer)
-                            .OrderBy(x => x.JoinedAt)
+                            .Where(x => x.TripId == tripId)
                             .Select(x => new TripMemberViewModel
                             {
                                 User = x.User,
                                 IsBlocked = x.User.IsBlocked,
                                 JoinedAt = x.JoinedAt
-                            })
-                            .ToListAsync();
+                            });
+
+            // Apply filters
+            ViewBag.AppliedFilters = false;
+            if (filter.Name != null)
+            {
+                members = members.Where(m => m.User.DisplayName == filter.Name);
+                ViewBag.AppliedFilters = true;
+            }
+            if (filter.EmailDomain != null)
+            {
+                members = members.Where(m => m.User.Email!.Contains("@" + filter.EmailDomain));
+                ViewBag.AppliedFilters = true;
+            }
+            if (filter.StartDate != null)
+            {
+                members = members.Where(m => m.JoinedAt.Date >= filter.StartDate.Value.Date);
+                ViewBag.AppliedFilters = true;
+            }
+            if (filter.EndDate != null)
+            {
+                members = members.Where(m => m.JoinedAt.Date <= filter.EndDate.Value.Date);
+                ViewBag.AppliedFilters = true;
+            }
+            if (filter.IsBlocked != null)
+            {
+                members = members.Where(m => m.IsBlocked == filter.IsBlocked.Value);
+                ViewBag.AppliedFilters = true;
+            }
+
+            // Construct sorting options
+            List<(Expression<Func<TripMemberViewModel, object>>, bool)> sortConditions = new();
+
+            if (sorter.Name.Item1)
+            {
+                sortConditions.Add((m => m.User.DisplayName, sorter.Name.Item2 ? true : false));
+            }
+            if (sorter.UserName.Item1)
+            {
+                sortConditions.Add((m => m.User.UserName!, sorter.Name.Item2 ? true : false));
+            }
+            if (sorter.Email.Item1)
+            {
+                sortConditions.Add((m => m.User.Email!, sorter.Name.Item2 ? true : false));
+            }
+            if (sorter.JoinedAt.Item1)
+            {
+                sortConditions.Add((m => m.JoinedAt, sorter.Name.Item2 ? true : false));
+            }
+
+            ViewBag.AppliedSorting = sortConditions.Count > 0;
+
+            // Apply sorting
+            IOrderedQueryable<TripMemberViewModel>? orderedMembers = null;
+            foreach (var sortCond in sortConditions)
+            {
+                if (orderedMembers == null)
+                {
+                    orderedMembers = sortCond.Item2 
+                        ? members.OrderBy(sortCond.Item1) 
+                        : members.OrderByDescending(sortCond.Item1);
+                }
+                else
+                {
+                    orderedMembers = sortCond.Item2
+                        ? orderedMembers.ThenBy(sortCond.Item1)
+                        : orderedMembers.ThenByDescending(sortCond.Item1);
+                }
+            }
+
+            if (orderedMembers != null)
+            {
+                members = orderedMembers;
+            }
+
+            return await members.ToListAsync();
+        }
+
+        [NonAction] 
+        private UserFilter GetUserFilter()
+        {
+            // Parse filter variable values from the http request.
+            string? name = HttpContext.Request.Query["filterByname"];
+            if (name.IsNullOrEmpty())
+            {
+                name = null;
+            }
+
+            string? emailDomain = HttpContext.Request.Query["filterByEmailDomain"];
+            if (emailDomain.IsNullOrEmpty())
+            {
+                emailDomain = null;
+            }
+
+            DateTime? startDate = null;
+            if (DateTime.TryParse(HttpContext.Request.Query["filterByStartDate"], out DateTime parsedStartDate))
+            {
+                startDate = parsedStartDate;
+            }
+
+            DateTime? endDate = null;
+            if (DateTime.TryParse(HttpContext.Request.Query["filterByEndDate"], out DateTime parsedEndDate))
+            {
+                endDate = parsedEndDate;
+            }
+
+            bool? isBlocked = null;
+            if (bool.TryParse(HttpContext.Request.Query["filterByIsBlocked"], out bool parsedIsBlocked))
+            {
+                isBlocked = parsedIsBlocked;
+            }
+
+            // Construct the filter from the parsed variables.
+            return new UserFilter
+            {
+                Name = name,
+                EmailDomain = emailDomain,
+                StartDate = startDate,
+                EndDate = endDate,
+                IsBlocked = isBlocked
+            };
+        }
+
+        [NonAction]
+        private UserSorter GetUserSorter()
+        {
+            // Parse sort variable values from the http request.
+            string? sortByName = HttpContext.Request.Query["sortByName"];
+            (bool, bool) name = 
+            (
+                !string.IsNullOrWhiteSpace(sortByName) ? true : false,
+                sortByName == "ascending" ? true : false
+            );
+
+            string? sortByUserName = HttpContext.Request.Query["sortByUserName"];
+            (bool, bool) userName =
+            (
+                !string.IsNullOrWhiteSpace(sortByUserName) ? true : false,
+                sortByUserName == "ascending" ? true : false
+            );
+
+            string? sortByEmail = HttpContext.Request.Query["sortByEmail"];
+            (bool, bool) email = 
+            (
+                !string.IsNullOrWhiteSpace(sortByEmail) ? true : false,
+                sortByEmail == "ascending" ? true : false
+            );
+
+            string? sortByJoinedAt = HttpContext.Request.Query["sortByJoinedOn"];
+            (bool, bool) joinedAt =
+            (
+                !string.IsNullOrWhiteSpace(sortByJoinedAt) ? true : false,
+                sortByJoinedAt == "ascending" ? true : false
+            );
+
+            // Construct the sorter from the parsed variables.
+            return new UserSorter
+            {
+                Name = name,
+                UserName = userName,
+                Email = email,
+                JoinedAt = joinedAt
+            };
+        }
+
+        [NonAction]
+        private string ConstructUrl(int tripId, UserFilter filter, UserSorter sorter)
+        {
+            string baseUrl = $"/Participants/ShowParticipants/{tripId}";
+            var queryParams = new Dictionary<string, string>();
+
+            // Add filter variables
+            if (filter.Name != null)
+            {
+                queryParams.Add("filterByName", filter.Name);
+            }
+            if (filter.EmailDomain != null)
+            {
+                queryParams.Add("filterByEmailDomain", filter.EmailDomain);
+            }
+            if (filter.StartDate != null)
+            {
+                queryParams.Add("filterByStartDate", filter.StartDate.Value.Date.ToString("MM-dd-yyyy"));
+            }
+            if (filter.EndDate != null)
+            {
+                queryParams.Add("filterByEndDate", filter.EndDate.Value.Date.ToString("MM-dd-yyyy"));
+            }
+            if (filter.IsBlocked != null)
+            {
+                queryParams.Add("filterByIsBlocked", filter.IsBlocked.Value.ToString());
+            }
+
+            // Add sorting variables
+            if (sorter.Name.Item1)
+            {
+                queryParams.Add("sortByName", sorter.Name.Item2 ? "ascending" : "descending");
+            }
+            if (sorter.UserName.Item1)
+            {
+                queryParams.Add("sortByUserName", sorter.UserName.Item2 ? "ascending" : "descending");
+            }
+            if (sorter.Email.Item1)
+            {
+                queryParams.Add("sortByEmail", sorter.Email.Item2 ? "ascending" : "descending");
+            }
+            if (sorter.JoinedAt.Item1)
+            {
+                queryParams.Add("sortByJoinedOn", sorter.JoinedAt.Item2 ? "ascending" : "descending");
+            }
+
+            queryParams.Add("page", "");
+            return QueryHelpers.AddQueryString(baseUrl, queryParams!);
         }
     }
 }

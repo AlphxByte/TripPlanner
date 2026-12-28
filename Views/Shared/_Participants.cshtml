@@ -1,7 +1,10 @@
 ﻿@model Trip
+@using Microsoft.AspNetCore.WebUtilities
 
 <div class="d-grid data-table">
     <div class="row data-table-header">
+
+        <!-- Member count -->
         <div class="col">
             <div class="data-table-title">
                 <i class="bi bi-people"></i>
@@ -9,23 +12,372 @@
             </div>
         </div>
 
+        <!-- Pagination elements -->
         <div class="d-flex flex-row col justify-content-end">
 			<ul class="pagination">
 				@if (ViewBag.CurrentPage != 1)
 				{
-					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage - 1)"> Previous </a></li>
-					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage - 1)"> @(ViewBag.CurrentPage - 1) </a></li>
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl@(ViewBag.CurrentPage - 1)"> Previous </a></li>
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl@(ViewBag.CurrentPage - 1)"> @(ViewBag.CurrentPage - 1) </a></li>
 				}
-				<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@ViewBag.CurrentPage"> @ViewBag.CurrentPage </a></li>
+				<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl@ViewBag.CurrentPage"> @ViewBag.CurrentPage </a></li>
 				@if (ViewBag.CurrentPage != ViewBag.LastPage)
 				{
-					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage + 1)"> @(ViewBag.CurrentPage + 1) </a></li>
-					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl=@(ViewBag.CurrentPage + 1)"> Next </a></li>
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl@(ViewBag.CurrentPage + 1)"> @(ViewBag.CurrentPage + 1) </a></li>
+					<li class="page-item"><a class="page-link" href="@ViewBag.BaseUrl@(ViewBag.CurrentPage + 1)"> Next </a></li>
 				}
 			</ul>
         </div>
     </div>
 
+    <!-- Filter button -->
+	<div class="row">
+        <div class="data-table-toolbar">
+            <button type="button" class="btn btn-outline-secondary filter-btn" data-bs-toggle="modal" data-bs-target="#filterModal">
+                <i class="bi bi-funnel"></i> Filter
+                <span class="badge rounded-pill text-bg-primary"></span>
+            </button>
+
+            <!-- Applied filters -->
+            @if (ViewBag.AppliedFilters)
+            {
+                <div class="filter-options">
+                    <span class="filter-options-divider"></span>
+
+                @{
+                        var query = Context.Request.Query;
+                        Dictionary<string, string> filters = new Dictionary<string, string>();
+
+                        if (!string.IsNullOrWhiteSpace(query["filterByName"]))
+                        {
+                            filters.Add("filterByName", $"Name: {query["filterByName"]}");
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["filterByEmailDomain"]))
+                        {
+                            filters.Add("filterByEmailDomain", $"EmailDomain: {query["filterByEmailDomain"]}");
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["filterByStartDate"]))
+                        {
+                            filters.Add("filterByStartDate", $"StartDate: {DateTime.Parse(query["filterByStartDate"]!).ToString("MM-dd-yyyy")}");
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["filterByEndDate"]))
+                        {
+                            filters.Add("filterByEndDate", $"EndDate: {DateTime.Parse(query["filterByEndDate"]!).ToString("MM-dd-yyyy")}");
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["filterByIsBlocked"]))
+                        {
+                            if (query["filterByIsBlocked"] == "true")
+                            {
+                                filters.Add("filterByIsBlocked", "Status: Blocked");
+                            }
+                            else
+                            {
+                                filters.Add("filterByIsBlocked", "Status: Available");
+                            }
+                        }
+
+                        Dictionary<string, string> queryParams = new();
+                        foreach (var filter in filters)
+                        {
+                            <span class="filter-option">
+                                @filter.Value
+
+                                @{
+                                    queryParams = Context.Request.Query.ToDictionary(
+                                        x => x.Key,
+                                        x => x.Value.ToString()
+                                    );
+
+                                    queryParams.Remove(filter.Key);
+
+                                    var removeFilterUrl = QueryHelpers.AddQueryString(
+                                        Context.Request.Path,
+                                        queryParams!
+                                    );
+                                }
+
+                                <a class="filter-option-remove" href="@removeFilterUrl" aria-label="Remove filter">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            </span>
+                        }
+
+                        queryParams = queryParams
+                                        .Where(x => !x.Key.Contains("filterBy"))
+                                        .ToDictionary(x => x.Key, x => x.Value);
+
+                        string? filterClearUrl = Context.Request.Path;
+                        if (queryParams.Count > 0)
+                        {
+                            filterClearUrl = QueryHelpers.AddQueryString(
+                                Context.Request.Path,
+                                queryParams!
+                            );
+                        }
+                    }
+
+                    <a class="filter-clear" href="@filterClearUrl"> Remove all filters </a>
+
+                </div>
+            }
+        </div>
+
+        <!-- Add filters modal -->
+        <form method="get" asp-controller="Participants" asp-action="ShowParticipants">
+            <div class="modal fade app-modal" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <!-- Modal header -->
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="filterModalLabel">Filters</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            @foreach (var parameter in Context.Request.Query)
+                            {
+                                if (parameter.Key != "page")
+                                {
+                                    <input type="hidden" name="@parameter.Key" value="@parameter.Value" />
+                                }
+                            }
+
+                            <div class="mb-3">
+                                <label for="filterName" class="form-label"> Name </label>
+                                <input type="text" id="filterName" name="filterByName" class="form-control" placeholder="Name" autocomplete="off" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="filterEmailDomain" class="form-label"> Email Domain </label>
+                                <input type="text" id="filterEmailDomain" name="filterByEmailDomain" class="form-control" placeholder="example.com" autocomplete="off" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Joined between</label>
+                                <div class="row g-2">
+                                    <div class="col-sm-6">
+                                        <input type="date" name="filterByStartDate" class="form-control" aria-label="Joined from" />
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <input type="date" name="filterByEndDate" class="form-control" aria-label="Joined until" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="form-label d-block">Status</span>
+                                <div class="btn-group w-100" role="group" aria-label="Member status">
+                                    <input type="radio" class="btn-check" name="filterByIsBlocked" id="statusAll" value="" checked />
+                                    <label class="btn btn-outline-primary" for="statusAll"> All </label>
+
+                                    <input type="radio" class="btn-check" name="filterByIsBlocked" id="statusAvailable" value="false" />
+                                    <label class="btn btn-outline-primary" for="statusAvailable"> Available </label>
+
+                                    <input type="radio" class="btn-check" name="filterByIsBlocked" id="statusBlocked" value="true" />
+                                    <label class="btn btn-outline-primary" for="statusBlocked"> Blocked </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal footer -->
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close"> Cancel </button>
+                            <button type="submit" class="btn btn-primary">Apply filters</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+	</div>
+
+    <!-- Sort button -->
+    <div class="row">
+        <div class="data-table-toolbar">
+            <button type="button" class="btn btn-outline-secondary filter-btn" data-bs-toggle="modal" data-bs-target="#sortModal">
+                <i class="bi bi-sort-down"></i> Sort
+            </button>
+
+            @if (ViewBag.AppliedSorting)
+            {
+                <div class="sorting-options">
+                    <span class="sorting-option-divider"></span>
+
+                @{
+                        var query = Context.Request.Query;
+                        Dictionary<string, string> sortingOptions = new Dictionary<string, string>();
+
+                        if (!string.IsNullOrWhiteSpace(query["sortByName"]))
+                        {
+                            sortingOptions.Add
+                            (
+                                "sortByName", 
+                                $"{char.ToUpper(query["sortByName"][0]!.ToString()[0])}{query["sortByName"][0]!.ToString().Substring(1)}: Name"
+                            );
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["sortByUserName"]))
+                        {
+                            sortingOptions.Add
+                            (
+                                "sortByUserName", 
+                                $"{char.ToUpper(query["sortByUserName"][0]!.ToString()[0])}{query["sortByUserName"][0]!.ToString().Substring(1)}: Username"
+                            );
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["sortByEmail"]))
+                        {
+                            sortingOptions.Add
+                            (
+                                "sortByEmail", 
+                                $"{char.ToUpper(query["sortByEmail"][0]!.ToString()[0])}{query["sortByEmail"][0]!.ToString().Substring(1)}: Email"
+                            );
+                        }
+                        if (!string.IsNullOrWhiteSpace(query["sortByJoinedOn"]))
+                        {
+                            sortingOptions.Add
+                            (
+                                "sortByJoinedOn",
+                                $"{char.ToUpper(query["sortByJoinedOn"][0]!.ToString()[0])}{query["sortByJoinedOn"][0]!.ToString().Substring(1)}: Joined On"
+                            );
+                        }
+
+                        Dictionary<string, string> queryParams = new();
+                        foreach (var sortingOption in sortingOptions)
+                        {
+                            <span class="sorting-option">
+                                @sortingOption.Value
+
+                                @{
+                                    queryParams = Context.Request.Query.ToDictionary(
+                                        x => x.Key,
+                                        x => x.Value.ToString()
+                                    );
+
+                                    queryParams.Remove(sortingOption.Key);
+
+                                    var removeSortingOptionUrl = QueryHelpers.AddQueryString(
+                                        Context.Request.Path,
+                                        queryParams!
+                                    );
+                                }
+
+                                <a class="sorting-option-remove" href="@removeSortingOptionUrl" aria-label="Remove sorting">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            </span>
+                        }
+
+                        queryParams = queryParams
+                                        .Where(x => !x.Key.Contains("sortBy"))
+                                        .ToDictionary(x => x.Key, x => x.Value);
+
+                        string? sortingClearUrl = Context.Request.Path;
+                        if (queryParams.Count > 0)
+                        {
+                            sortingClearUrl = QueryHelpers.AddQueryString(
+                                Context.Request.Path,
+                                queryParams!
+                            );
+                        }
+                    }
+
+                    <a class="sorting-clear" href="@sortingClearUrl"> Remove all sorting options </a>
+
+                </div>
+            }
+        </div>
+
+        <!-- Sort modal -->
+        <form method="get" asp-controller="Participants" asp-action="ShowParticipants">
+            <div class="modal fade app-modal" id="sortModal" tabindex="-1" aria-labelledby="sortModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="sortModalLabel">Sort</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            @foreach (var parameter in Context.Request.Query)
+                            {
+                                if (parameter.Key != "page")
+                                {
+                                    <input type="hidden" name="@parameter.Key" value="@parameter.Value" />
+                                }
+                            }
+
+                            <!-- Name -->
+                            <div class="d-flex flex-column gap-3 mb-3">
+                                <span class="form-label mb-0"> Name </span>
+                                <div class="btn-group" role="group" aria-label="Sort by name">
+                                    <input type="radio" class="btn-check" name="sortByName" id="sortNameOff" value="" checked />
+                                    <label class="btn btn-outline-secondary" for="sortNameOff"> Off </label>
+
+                                    <input type="radio" class="btn-check" name="sortByName" id="sortNameAscending" value="ascending" />
+                                    <label class="btn btn-outline-primary" for="sortNameAscending"><i class="bi bi-arrow-up"></i> Ascending </label>
+
+                                    <input type="radio" class="btn-check" name="sortByName" id="sortNameDescending" value="descending" />
+                                    <label class="btn btn-outline-primary" for="sortNameDescending"><i class="bi bi-arrow-down"></i> Descending </label>
+                                </div>
+                            </div>
+
+                            <!-- UserName -->
+                            <div class="d-flex flex-column gap-3 mb-3">
+                                <span class="form-label mb-0"> Username </span>
+                                <div class="btn-group" role="group" aria-label="Sort by username">
+                                    <input type="radio" class="btn-check" name="sortByUserName" id="sortUserNameOff" value="" checked />
+                                    <label class="btn btn-outline-secondary" for="sortUserNameOff"> Off </label>
+
+                                    <input type="radio" class="btn-check" name="sortByUserName" id="sortUserNameAscending" value="ascending" />
+                                    <label class="btn btn-outline-primary" for="sortUserNameAscending"><i class="bi bi-arrow-up"></i> Ascending </label>
+
+                                    <input type="radio" class="btn-check" name="sortByUserName" id="sortUserNameDescending" value="descending" />
+                                    <label class="btn btn-outline-primary" for="sortUserNameDescending"><i class="bi bi-arrow-down"></i> Descending </label>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="d-flex flex-column gap-3 mb-3">
+                                <span class="form-label mb-0"> Email </span>
+                                <div class="btn-group" role="group" aria-label="Sort by email">
+                                    <input type="radio" class="btn-check" name="sortByEmail" id="sortEmailOff" value="" checked />
+                                    <label class="btn btn-outline-secondary" for="sortEmailOff"> Off </label>
+
+                                    <input type="radio" class="btn-check" name="sortByEmail" id="sortEmailAscending" value="ascending" />
+                                    <label class="btn btn-outline-primary" for="sortEmailAscending"><i class="bi bi-arrow-up"></i> Ascending </label>
+
+                                    <input type="radio" class="btn-check" name="sortByEmail" id="sortEmailDescending" value="descending" />
+                                    <label class="btn btn-outline-primary" for="sortEmailDescending"><i class="bi bi-arrow-down"></i> Descending </label>
+                                </div>
+                            </div>
+
+                            <!-- Joined On -->
+                            <div class="d-flex flex-column gap-3">
+                                <span class="form-label mb-0"> Joined On </span>
+                                <div class="btn-group" role="group" aria-label="Sort by joining date">
+                                    <input type="radio" class="btn-check" name="sortByJoinedOn" id="sortJoinedOnOff" value="" checked />
+                                    <label class="btn btn-outline-secondary" for="sortJoinedOnOff"> Off </label>
+
+                                    <input type="radio" class="btn-check" name="sortByJoinedOn" id="sortJoinedOnAscending" value="ascending" />
+                                    <label class="btn btn-outline-primary" for="sortJoinedOnAscending"><i class="bi bi-arrow-up"></i> Ascending </label>
+
+                                    <input type="radio" class="btn-check" name="sortByJoinedOn" id="sortJoinedOnDescending" value="descending" />
+                                    <label class="btn btn-outline-primary" for="sortJoinedOnDescending"><i class="bi bi-arrow-down"></i> Descending </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close"> Cancel </button>
+                            <button type="submit" class="btn btn-primary">Apply sorting</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table column names -->
     <div class="row data-table-columns">
         <div class="col"> Name </div>
         <div class="col"> Username </div>
@@ -35,6 +387,7 @@
         <div class="col"> Joined on </div>
     </div>
 
+    <!-- Table data -->
     <div class="row data-table-body">
         @foreach (var member in ViewBag.Members)
         {
@@ -49,7 +402,12 @@
 			}
 
 			<div class="row data-table-row @rowHighlight">
-				<div class="col" data-label="Name"> @member.User.DisplayName </div>
+            @{
+                    string name = @member.User.DisplayName;
+                    name = name.Replace('_', ' ');
+                }
+
+				<div class="col" data-label="Name"> @name</div>
 				<div class="col" data-label="Username"> @member.User.UserName </div>
 				<div class="col" data-label="Email"> @member.User.Email </div>
 				@if (member.User.Id == ViewBag.Organizer.Id)
