@@ -367,6 +367,28 @@ namespace TripPlanner.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        /// <summary>
+        /// Delete the user account currently logged in.
+        /// </summary>
+        /// 
+        /// <returns>
+        /// Home page view.
+        /// </returns>
+        [HttpPost]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            User? user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            await _signInManager.SignOutAsync();
+            await _userManager.DeleteAsync(user);
+
+            return RedirectToAction("Index", "Home");
+        }
+
         // TODO: Implement Profile page
         [HttpGet]
         public IActionResult Profile()

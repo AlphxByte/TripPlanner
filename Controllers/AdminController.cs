@@ -22,6 +22,12 @@ namespace TripPlanner.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Dashboard()
+        {
+            return View();
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Users()
         {
             return View();
