@@ -78,10 +78,45 @@
     width: calc(100% - 28px);
 }
 
-.navbar-account {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.account-name {
+    cursor: pointer;
+}
+
+.account-caret {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.account-dropdown:hover .account-caret,
+.account-dropdown:focus-within .account-caret {
+    transform: translateY(1px) rotate(225deg);
+}
+
+.app-navbar .account-menu {
+    top: 100%;
+    right: 0;
+    left: auto;
+    min-width: 200px;
+    border-color: #e9edf2;
+}
+
+.account-dropdown:hover > .account-menu,
+.account-dropdown:focus-within > .account-menu {
+    display: block;
+}
+
+.app-navbar .account-menu .navbar-link {
+    width: fit-content;
+}
+
+.app-navbar .account-menu .account-delete::after {
+    background: var(--bs-danger);
 }
 
 @media (max-width: 576px) {
@@ -118,5 +153,12 @@
     .navbar-account {
         padding-top: 10px;
         border-top: 1px solid #e9edf2;
+    }
+
+    .app-navbar .account-menu {
+        position: static;
+        border: 0;
+        box-shadow: none !important;
+        padding: 0 !important;
     }
 }

@@ -66,12 +66,21 @@ namespace TripPlanner.Controllers
                 return View(registerViewModel);
             }
 
-            // Get the first part of the email before '@' and remove any digits
             string displayName = registerViewModel.AuthCredentials.EmailAddress.Split('@')[0];
-            displayName = Regex.Replace(displayName, @"\d", "");
+            displayName = Regex.Replace(displayName, @"\d", ""); // Remove any digits
+            displayName = Regex.Replace(displayName, @"[.-]", "_"); // Remove any separators
             string userName = displayName;
 
-            // Find the next available id for the userName
+            // Get the first part of the email before '@' and remove any digits then split 
+            // the string to get the display name with the format: "firstName lastName"
+
+            // Capitalize the first later of each name
+            string[] names = displayName.Split("_", StringSplitOptions.RemoveEmptyEntries)
+                                        .Select(name => char.ToUpper(name[0]) + name.Substring(1))
+                                        .ToArray();
+            displayName = string.Join("_", names);
+
+            // Create the user name
             int id = 1;
             while (await _userManager.FindByNameAsync(userName + id) != null)
             {
@@ -354,6 +363,28 @@ namespace TripPlanner.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        /// <summary>
+        /// Delete the user account currently logged in.
+        /// </summary>
+        /// 
+        /// <returns>
+        /// Home page view.
+        /// </returns>
+        [HttpPost]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            User? user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            await _signInManager.SignOutAsync();
+            await _userManager.DeleteAsync(user);
 
             return RedirectToAction("Index", "Home");
         }

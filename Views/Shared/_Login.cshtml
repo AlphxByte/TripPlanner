@@ -3,16 +3,59 @@
 @inject UserManager<User> UserManager
 
 <ul class="navbar-nav flex-grow-1 justify-content-end">
-    @if(SignInManager.IsSignedIn(User))
+    @if (SignInManager.IsSignedIn(User))
     {
-        <li class="nav-item">
-            <a class="navbar-link nav-link text-dark" asp-controller="Account" asp-action="Profile"> 
-                @SignInManager.UserManager.GetUserAsync(User).Result?.DisplayName </a>
-        </li>
-        <li class="nav-item">
-            <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="navbar-link nav-link btn btn-link text-dark"> Logout </button>
-            </form>
+        <li class="nav-item dropdown account-dropdown">
+            <div class="navbar-link nav-link text-dark account-name" tabindex="0">
+                @{
+                    string displayName = SignInManager.UserManager.GetUserAsync(User).Result!.DisplayName;
+                    displayName = displayName.Replace("_", " ");
+                }
+
+                @displayName
+                <span class="account-caret" aria-hidden="true"></span>
+            </div>
+
+            <ul class="dropdown-menu dropdown-menu-end account-menu p-2 rounded-3 shadow-sm">
+                <li>
+                    <a class="navbar-link nav-link text-dark" asp-controller="Account" asp-action="Profile"> My profile </a>
+                </li>
+
+                <li><hr class="dropdown-divider"></li>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <li>
+                        <a class="navbar-link nav-link text-dark" asp-controller="Admin" asp-action="Dashboard"> Admin dashboard </a>
+                    </li>
+                    <li>
+                        <a class="navbar-link nav-link text-dark" asp-controller="Admin" asp-action="Statistics"> App statistics </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                }
+
+                <li>
+                    <a class="navbar-link nav-link text-dark" asp-controller="Trips" asp-action="MyTrips"> My trips </a>
+                </li>
+                <!-- TODO: Create my activities page and link the page here -->
+                <li>
+                    <a class="navbar-link nav-link text-dark" asp-controller="" asp-action=""> My Activities </a>
+                </li>
+
+                <li><hr class="dropdown-divider"></li>
+
+                <li>
+                    <form asp-controller="Account" asp-action="DeleteAccount" method="post"
+                          onsubmit="return confirm('Delete your account? This cannot be undone.');">
+                        <button type="submit" class="navbar-link nav-link btn btn-link text-danger text-decoration-none text-start border-0 account-delete"> Delete account </button>
+                    </form>
+                </li>
+                <li>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="navbar-link nav-link btn btn-link text-dark text-decoration-none text-start border-0"> Logout </button>
+                    </form>
+                </li>
+            </ul>
         </li>
     }
     else
