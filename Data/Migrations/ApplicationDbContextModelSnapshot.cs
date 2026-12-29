@@ -262,6 +262,26 @@ namespace TripPlanner.Data.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id_item");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Items");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.Property<int>("Id")
@@ -309,6 +329,33 @@ namespace TripPlanner.Data.Migrations
                     b.HasIndex("OrganizerId");
 
                     b.ToTable("Trips");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.TripItem", b =>
+                {
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int")
+                        .HasColumnName("id_item");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int")
+                        .HasColumnName("id_trip");
+
+                    b.Property<bool>("IsReady")
+                        .HasColumnType("bit")
+                        .HasColumnName("is_ready");
+
+                    b.Property<string>("UserReadyId")
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("id_user_ready");
+
+                    b.HasKey("ItemId", "TripId");
+
+                    b.HasIndex("TripId");
+
+                    b.HasIndex("UserReadyId");
+
+                    b.ToTable("TripsItems");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.User", b =>
@@ -529,6 +576,31 @@ namespace TripPlanner.Data.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.TripItem", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.Trip", "Trip")
+                        .WithMany("TripsItems")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.User", "UserReady")
+                        .WithMany()
+                        .HasForeignKey("UserReadyId");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Trip");
+
+                    b.Navigation("UserReady");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.UserActivity", b =>
                 {
                     b.HasOne("TripPlanner.Models.Activity", "Activity")
@@ -579,6 +651,8 @@ namespace TripPlanner.Data.Migrations
             modelBuilder.Entity("TripPlanner.Models.Trip", b =>
                 {
                     b.Navigation("Activities");
+
+                    b.Navigation("TripsItems");
 
                     b.Navigation("UsersTrips");
                 });

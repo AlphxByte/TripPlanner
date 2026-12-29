@@ -115,6 +115,10 @@ namespace TripPlanner.Controllers
                                   .Include (t => t. Activities)
                                   .Include(t => t.Organizer)
                                   .Include(t => t.UsersTrips)
+                                  .Include(t => t.TripsItems)
+                                    .ThenInclude(ti => ti.Item)
+                                  .Include(t => t.TripsItems)
+                                    .ThenInclude(ti => ti.UserReady)
                                   .Where(t => t.Id == id)
                                   .FirstOrDefaultAsync();
 
@@ -124,7 +128,14 @@ namespace TripPlanner.Controllers
             }
 
             ViewBag.Trip = trip;
-            
+
+            ViewBag.Items = await _db.Items
+                                     .OrderBy(i => i.Name)
+                                     .ToListAsync();
+
+            ViewBag.IsParticipant = await IsTripMember(trip);
+            ViewBag.IsOrganizer = IsTripOrganizer(trip);
+
             SetAccessRights();
 
             if (TempData.ContainsKey("message"))
@@ -277,6 +288,136 @@ namespace TripPlanner.Controllers
             ViewBag.Trips = trips;
 
             return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddItem(int tripId, string itemName)
+        {
+            var trip = await _db.Trips
+                                .FirstOrDefaultAsync(t => t.Id == tripId);
+
+            if (trip == null)
+            {
+                return NotFound();
+            }
+
+            if (!(await IsTripMember(trip)) && !IsTripOrganizer(trip))
+            {
+                return Forbid();
+            }
+
+            if (string.IsNullOrWhiteSpace(itemName))
+            {
+                TempData["message"] = "Item name is required.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Show", new { id = tripId });
+            }
+
+            var existingItem = await _db.Items.FirstOrDefaultAsync(i => i.Name.ToLower() == itemName.Trim().ToLower());
+
+            Item item;
+            if (existingItem != null)
+            {
+                item = existingItem;
+            }
+            else
+            {
+                item = new Item { Name = itemName.Trim() };
+                _db.Items.Add(item);
+                await _db.SaveChangesAsync();
+            }
+
+            bool alreadyInTrip = await _db.TripsItems.AnyAsync(ti => ti.TripId == tripId && ti.ItemId == item.Id);
+
+            if (!alreadyInTrip)
+            {
+                var tripItem = new TripItem
+                {
+                    TripId = tripId,
+                    ItemId = item.Id,
+                    IsReady = false,
+                    UserReadyId = null
+                };
+
+                _db.TripsItems.Add(tripItem);
+                await _db.SaveChangesAsync();
+            }
+
+            return RedirectToAction("Show", new { id = tripId });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteItem(int tripId, int itemId)
+        {
+            var trip = await _db.Trips.FirstOrDefaultAsync(t => t.Id == tripId);
+
+            if (trip == null)
+            {
+                return NotFound();
+            }
+
+            if (!IsTripOrganizer(trip) && !User.IsInRole("Admin"))
+            {
+                TempData["message"] = "Only the trip organizer can delete items.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Show", new { id = tripId });
+            }
+
+            var tripItem = await _db.TripsItems.FirstOrDefaultAsync(ti => ti.TripId == tripId && ti.ItemId == itemId);
+
+            if (tripItem == null)
+            {
+                return NotFound();
+            }
+
+            _db.TripsItems.Remove(tripItem);
+            await _db.SaveChangesAsync();
+
+            bool isUsed = await _db.TripsItems.AnyAsync(ti => ti.ItemId == itemId);
+
+            if (!isUsed)
+            {
+                var item = await _db.Items.FindAsync(itemId);
+                if (item != null)
+                {
+                    _db.Items.Remove(item);
+                    await _db.SaveChangesAsync();
+                }
+            }
+
+            TempData["message"] = "Item removed from the trip.";
+            TempData["messageType"] = "alert-success";
+            return RedirectToAction("Show", new { id = tripId });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleItemReady(int tripId, int itemId)
+        {
+            Trip? trip = await _db.Trips.FirstOrDefaultAsync(t => t.Id == tripId);
+
+            if (trip is null)
+            {
+                return NotFound();
+            }
+
+            if (!(await IsTripMember(trip)) && !IsTripOrganizer(trip))
+            {
+                return Forbid();
+            }
+
+            TripItem? tripItem = await _db.TripsItems.FirstOrDefaultAsync(ti => ti.TripId == tripId && ti.ItemId == itemId);
+
+            if (tripItem is null)
+            {
+                return NotFound();
+            }
+
+            tripItem.IsReady = !tripItem.IsReady;
+            tripItem.UserReadyId = tripItem.IsReady ? _userManager.GetUserId(User) : null;
+
+            await _db.SaveChangesAsync();
+
+            return RedirectToAction("Show", new { id = tripId });
         }
 
         /// <summary>

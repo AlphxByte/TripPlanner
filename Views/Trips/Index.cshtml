@@ -33,11 +33,15 @@
 
 <br />
 
+@{
+    ViewBag.TruncateDescription = true;
+}
+
 @foreach (TripPlanner.Models.Trip trip in ViewBag.Trips)
 {
     <div class="card">
 
-        <partial name="_TripInfo" model="trip" />
+       <partial name="_TripInfo" model="trip" />
 
         <a class="btn btn-success" asp-controller="Trips" asp-action="Show" asp-route-id="@trip.Id">Show Trip details</a>
 
