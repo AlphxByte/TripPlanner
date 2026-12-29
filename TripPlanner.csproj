@@ -73,4 +73,8 @@
     <None Include="wwwroot\uploads\videos\.gitkeep" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\css\Admin\" />
+  </ItemGroup>
+
 </Project>
