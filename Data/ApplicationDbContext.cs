@@ -93,6 +93,8 @@ namespace TripPlanner.Data
         public DbSet<UserActivity> UserActivities { get; set; }
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Item> Items { get; set; }
+
+        public DbSet<TripSummary> TripSummaries { get; set; }
         public DbSet<TripItem> TripsItems { get; set; }
     }
 }

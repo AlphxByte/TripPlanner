@@ -1,12 +1,12 @@
 ﻿@model TripPlanner.ViewModels.ActivityViewModel
 @{
-    ViewData["Title"] = "Editează activitatea";
+    ViewData["Title"] = "Edit Activity";
 }
 
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <h2 class="mb-3">Editează activitatea</h2>
-        <form asp-action="Edit" method="post">
+        <h2 class="mb-3">Edit Activity</h2>
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="TripId" />
@@ -45,9 +45,23 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="MediaUrlsInput" class="form-label"></label>
+                <label for="Images" class="form-label">Add images</label>
+                <input type="file" id="Images" name="Images" class="form-control"
+                       accept=".jpg,.jpeg,.png,.gif,.webp" multiple />
+                <span asp-validation-for="Images" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="Videos" class="form-label">Add videos</label>
+                <input type="file" id="Videos" name="Videos" class="form-control"
+                       accept=".mp4,.webm" multiple />
+                <span asp-validation-for="Videos" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MediaUrlsInput" class="form-label">YouTube / Vimeo links (one per line)</label>
                 <textarea asp-for="MediaUrlsInput" class="form-control" rows="3"
-                          placeholder="https://www.youtube.com/watch?v="></textarea>
+                          placeholder="https://www.youtube.com/watch?v=..."></textarea>
                 <span asp-validation-for="MediaUrlsInput" class="text-danger"></span>
             </div>
 

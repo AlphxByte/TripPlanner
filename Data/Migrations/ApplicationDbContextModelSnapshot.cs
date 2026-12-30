@@ -364,6 +364,35 @@ namespace TripPlanner.Data.Migrations
                     b.ToTable("TripsItems");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.TripSummary", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SourcePrompt")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId");
+
+                    b.ToTable("TripSummaries");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -605,6 +634,17 @@ namespace TripPlanner.Data.Migrations
                     b.Navigation("Trip");
 
                     b.Navigation("UserReady");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.TripSummary", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Trip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trip");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.UserActivity", b =>

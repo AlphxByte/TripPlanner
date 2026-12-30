@@ -62,7 +62,7 @@ public class ActivityViewModel : IValidatableObject
         var hasImage = Images is { Count: > 0 };
         var hasVideo = Videos is { Count: > 0 };
 
-        if (!hasLink && !hasImage && !hasVideo)
+        if (Id == 0 && !hasLink && !hasImage && !hasVideo)
         {
             yield return new ValidationResult(
                 "Add at least one media(links, images or videos)",

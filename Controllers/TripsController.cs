@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
+using TripPlanner.Services;
 
 namespace TripPlanner.Controllers
 {
@@ -137,6 +138,11 @@ namespace TripPlanner.Controllers
             ViewBag.IsOrganizer = IsTripOrganizer(trip);
 
             SetAccessRights();
+
+            ViewBag.LastSummary = await _db.TripSummaries
+                .Where(s => s.TripId == trip.Id)
+                .OrderByDescending(s => s.CreatedAt)
+                .FirstOrDefaultAsync();
 
             if (TempData.ContainsKey("message"))
             {
@@ -475,6 +481,50 @@ namespace TripPlanner.Controllers
             ViewBag.IsAdmin = User.IsInRole("Admin");
 
             ViewBag.ShowParticipantsButton = IsTripMember(trip).Result || User.IsInRole("Admin");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GenerateSummary(int id, [FromServices] IAiSummaryService ai)
+        {
+            var trip = await _db.Trips.Include(t => t.Activities)
+                                     .FirstOrDefaultAsync(t => t.Id == id);
+            if (trip == null) return NotFound();
+
+            if (trip.OrganizerId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
+                return Forbid();
+
+            var prompt = SummaryPromptBuilder.Build(trip);
+
+            var last = await _db.TripSummaries
+                .Where(s => s.TripId == trip.Id)
+                .OrderByDescending(s => s.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            if (!trip.Activities.Any() || last?.SourcePrompt == prompt)
+            {
+                TempData["SummaryInfo"] = "There are no recent updates for this trip.";
+                return RedirectToAction("Show", new { id });
+            }
+
+            var result = await ai.GenerateSummaryAsync(prompt);
+
+            if (result.Success)
+            {
+                _db.TripSummaries.Add(new TripSummary
+                {
+                    TripId = trip.Id,
+                    Content = result.Summary,
+                    SourcePrompt = prompt,
+                    CreatedAt = DateTime.Now
+                });
+                await _db.SaveChangesAsync();
+            }
+            else
+            {
+                TempData["SummaryError"] = "The summary could not be generated. Please try again.";
+            }
+
+            return RedirectToAction("Show", new { id });
         }
     }
 }

@@ -35,47 +35,45 @@ public class ActivitiesController : Controller
     private async Task<List<ActivityMedia>?> BuildMediaAsync(ActivityViewModel vm)
     {
         var media = new List<ActivityMedia>();
-        if (vm.Images != null)
+
+        foreach (var url in vm.GetMediaUrls())
         {
-            var allowed = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-            var folder = Path.Combine(_env.WebRootPath, "images");
-            Directory.CreateDirectory(folder);
+            if (url.Length > 500 || MediaLinkParser.ToEmbedUrl(url) == null)
+                ModelState.AddModelError("MediaUrlsInput", $"Unsupported link: {url}");
+            else
+                media.Add(new ActivityMedia { MediaType = MediaType.EmbeddedVideo, Url = url });
+        }
+        if (!ModelState.IsValid) return null;
 
-            foreach (var image in vm.Images.Where(f => f != null && f.Length > 0))
-            {
-                var extension = Path.GetExtension(image.FileName).ToLowerInvariant();
-                if (!allowed.Contains(extension))
-                {
-                    ModelState.AddModelError("Images", "Sunt acceptate doar jpg, jpeg, png și gif.");
-                    continue;
-                }
-                if (image.Length > 10 * 1024 * 1024)
-                {
-                    ModelState.AddModelError("Images", "Imaginea nu poate depăși 10 MB.");
-                    continue;
-                }
+        foreach (var image in vm.Images ?? new())
+            Add(await _fileService.SaveImageAsync(image), MediaType.Image, "Images");
 
-                var fileName = Guid.NewGuid() + extension;
-                using (var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create))
-                {
-                    await image.CopyToAsync(stream);
-                }
+        foreach (var video in vm.Videos ?? new())
+            Add(await _fileService.SaveVideoAsync(video), MediaType.UploadedVideo, "Videos");
 
+        if (ModelState.IsValid) return media;
+
+        DeleteFiles(media);
+        return null;
+
+        void Add(FileUploadResult result, MediaType type, string field)
+        {
+            if (result.Success)
                 media.Add(new ActivityMedia
                 {
-                    MediaType = MediaType.Image,
-                    Url = "/images/" + fileName,
-                    OriginalName = Path.GetFileName(image.FileName)
+                    MediaType = type,
+                    Url = result.Url!,
+                    OriginalName = result.OriginalName
                 });
-            }
+            else
+                ModelState.AddModelError(field, result.Error!);
         }
-            if (!ModelState.IsValid) return null;
-            return media;
-        }
+    }
 
-
-
-
+    private void DeleteFiles(IEnumerable<ActivityMedia> media)
+    {
+        foreach (var m in media) _fileService.DeleteFile(m.Url);
+    }
 
     [HttpGet]
     public async Task<IActionResult> New(int tripId)
@@ -159,7 +157,6 @@ public class ActivitiesController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, ActivityViewModel vm)
     {
         if (id != vm.Id) return NotFound();
@@ -173,37 +170,25 @@ public class ActivitiesController : Controller
 
         if (!ModelState.IsValid) return View(vm);
 
+        var hasFiles = activity.Media.Any(m => m.MediaType != MediaType.EmbeddedVideo);
+        var newMedia = await BuildMediaAsync(vm);
+        if (newMedia == null) return View(vm);
+
+        if (!hasFiles && newMedia.Count == 0)
+        {
+            ModelState.AddModelError("MediaUrlsInput", "Add at least one link, image or video.");
+            return View(vm);
+        }
+
         activity.Title = vm.Title;
         activity.Description = vm.Description;
         activity.StartDate = vm.StartDate;
         activity.EndDate = vm.EndDate;
-        activity.Status = vm.Status; 
+        activity.Status = vm.Status;
 
-        // Înlocuim linkurile embed cu cele din formular
-        var oldEmbeds = activity.Media.Where(m => m.MediaType == MediaType.EmbeddedVideo).ToList();
-        _context.ActivityMedia.RemoveRange(oldEmbeds);
-        foreach (var url in vm.GetMediaUrls())
-        {
-            activity.Media.Add(new ActivityMedia
-            {
-                MediaType = MediaType.EmbeddedVideo,
-                Url = url,
-                ActivityId = activity.Id,
-                UploadedAt = DateTime.UtcNow
-            });
-        }
-
-        // ← NOU: adăugăm fișierele noi încărcate (imagini + video), fără a le suprascrie pe cele vechi
-        var newFiles = await BuildMediaAsync(new ActivityViewModel
-        {
-            Images = vm.Images,
-            Videos = vm.Videos
-        });
-        if (newFiles != null)
-        {
-            foreach (var m in newFiles.Where(m => m.MediaType != MediaType.EmbeddedVideo))
-                activity.Media.Add(m);
-        }
+        _context.ActivityMedia.RemoveRange(
+            activity.Media.Where(m => m.MediaType == MediaType.EmbeddedVideo).ToList());
+        foreach (var m in newMedia) activity.Media.Add(m);
 
         await _context.SaveChangesAsync();
         return RedirectToAction("Show", "Trips", new { id = activity.TripId });
@@ -232,6 +217,8 @@ public class ActivitiesController : Controller
         ViewBag.CanComment = isMember;
         ViewBag.CurrentUserId = currentUserId;
 
+        ViewBag.CanChangeStatus = await CanChangeStatusAsync(activity);
+
         return View(activity);
   
     }
@@ -259,13 +246,17 @@ public class ActivitiesController : Controller
     {
         var activity = await _context.Activities
             .Include(a => a.Trip)
+            .Include(a => a.Media)
             .FirstOrDefaultAsync(a => a.Id == id);
         if (activity == null) return NotFound();
 
         if (activity.Trip!.OrganizerId != _userManager.GetUserId(User)) return Forbid();
 
+        var files = activity.Media.ToList();
+
         _context.Activities.Remove(activity);
         await _context.SaveChangesAsync();
+        DeleteFiles(files);
 
         return RedirectToAction("Show", "Trips", new { id = activity.TripId });
     }
@@ -363,5 +354,33 @@ public class ActivitiesController : Controller
         }
 
         return View(activities);
+    }
+    [HttpPost]
+    public async Task<IActionResult> ChangeStatus(int id, ActivityStatus status)
+    {
+        var activity = await _context.Activities
+            .Include(a => a.Trip)
+            .FirstOrDefaultAsync(a => a.Id == id);
+        if (activity == null) return NotFound();
+
+        if (!await CanChangeStatusAsync(activity)) return Forbid();
+        if (!ModelState.IsValid || !Enum.IsDefined(status)) return BadRequest();
+
+        activity.Status = status;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Show", new { id });
+    }
+
+    // Organizer: any activity. Member: only activities assigned to them.
+    private async Task<bool> CanChangeStatusAsync(Activity activity)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (activity.Trip!.OrganizerId == userId) return true;
+
+        return await _context.UserActivities
+                .AnyAsync(ua => ua.ActivityId == activity.Id && ua.UserId == userId)
+            && await _context.UsersTrips
+                .AnyAsync(ut => ut.TripId == activity.TripId && ut.UserId == userId);
     }
 }

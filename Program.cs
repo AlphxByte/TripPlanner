@@ -60,6 +60,8 @@ builder.Services.Configure<FileStorageOptions>(
 
 builder.Services.AddScoped<IFileService, FileService>();
 
+builder.Services.AddHttpClient<IAiSummaryService, GoogleAiModel>();
+
 var app = builder.Build();
 
 // Seed data
@@ -77,6 +79,22 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(e, "Failed to seed user accounts.");
     }
 }
+
+// sa nu uiti sa le stergi
+//if (app.Environment.IsDevelopment())
+//{
+//    app.MapGet("/test-ai", (IAiSummaryService ai) => ai.GenerateSummaryAsync("Hello there!"));
+//}
+//if (app.Environment.IsDevelopment())
+//{
+//    app.MapGet("/test-summary/{id:int}", async (int id, ApplicationDbContext db, IAiSummaryService ai) =>
+//    {
+//        var trip = await db.Trips.Include(t => t.Activities).FirstOrDefaultAsync(t => t.Id == id);
+//        return trip == null
+//            ? Results.NotFound()
+//            : Results.Ok(await ai.GenerateSummaryAsync(SummaryPromptBuilder.Build(trip)));
+//    });
+//}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

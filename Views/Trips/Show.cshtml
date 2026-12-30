@@ -5,6 +5,7 @@
 
 @{
     ViewBag.Title = "Trip details";
+    var summary = ViewBag.LastSummary as TripPlanner.Models.TripSummary;
 }
 
 <br />
@@ -39,6 +40,43 @@
         int readyItems = Model.TripsItems?.Count(ti => ti.IsReady) ?? 0;
     }
 
+    
+    @* edi daca consideri ca vrei sa fie mutat altunde summary, 
+    feel free, variabila summary e la top file-ului*@
+    <div class="card my-3">
+        <div class="card-body">
+            <h5 class="card-title">Trip summary</h5>
+
+            @if (TempData["SummaryError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["SummaryError"]</div>
+            }
+
+            @if (TempData["SummaryInfo"] != null)
+            {
+                <div class="alert alert-info">@TempData["SummaryInfo"]</div>
+            }
+
+            @if (summary != null)
+            {
+                <p style="white-space: pre-line">@summary.Content</p>
+                <small class="text-muted">Generated on @summary.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+            }
+            else
+            {
+                <p class="text-muted">No summary yet.</p>
+            }
+
+            @if (ViewBag.IsOrganizer == true || ViewBag.IsAdmin == true)
+            {
+                <form asp-controller="Trips" asp-action="GenerateSummary" asp-route-id="@Model.Id" method="post" class="mt-2">
+                    <button type="submit" class="btn btn-primary">Update trip summary</button>
+                </form>
+            }
+        </div>
+    </div>
+    @* end of summary *@
+    
     <h4 class="mt-4">Packing List
         <small class="text-muted fs-6"> @(totalItems != 0 ? $"({readyItems} / {totalItems} ready)" : "") </small>
     </h4>

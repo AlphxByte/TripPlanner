@@ -25,15 +25,15 @@ public class FileService : IFileService
     {
         // 1. Validări de bază
         if (file == null || file.Length == 0)
-            return Fail("Fișierul este gol.");
+            return Fail("The file is empty.");
 
         if (file.Length > _options.MaxFileSizeMB * 1024L * 1024L)
-            return Fail($"Fișierul depășește limita de {_options.MaxFileSizeMB} MB.");
+            return Fail($"The file exceeds the limit of {_options.MaxFileSizeMB} MB.");
 
         // 2. Validare extensie (nu ne bazăm pe Content-Type, poate fi falsificat)
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!allowedExtensions.Contains(extension))
-            return Fail($"Tip de fișier neacceptat ({extension}). Permise: {string.Join(", ", allowedExtensions)}.");
+            return Fail($"Unsupported file type: ({extension}). Allowed: {string.Join(", ", allowedExtensions)}.");
 
         // 3. Nume unic pe disc: Guid + extensia originală
         var uniqueName = $"{Guid.NewGuid():N}{extension}";
@@ -57,8 +57,6 @@ public class FileService : IFileService
             Url = $"/{_options.UploadFolder}/{subfolder}/{uniqueName}",
             OriginalName = Path.GetFileName(file.FileName)
         };
-
-
     }
 
     public void DeleteFile(string relativeUrl)
