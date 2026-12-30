@@ -18,7 +18,8 @@
 
     <partial name="_TripInfo" model="Model" />
 
-
+    <hr />
+    
     @{
         var currentUserId = userManager.GetUserId(User);
         var isOrganizer = Model.OrganizerId == currentUserId;
@@ -31,7 +32,100 @@
                  Activities = Model.Activities ?? Enumerable.Empty<TripPlanner.Models.Activity>()
              }" />
     
+    <hr /> 
     
+    @{
+        int totalItems = Model.TripsItems?.Count ?? 0;
+        int readyItems = Model.TripsItems?.Count(ti => ti.IsReady) ?? 0;
+    }
+
+    <h4 class="mt-4">Packing List
+        <small class="text-muted fs-6"> @(totalItems != 0 ? $"({readyItems} / {totalItems} ready)" : "") </small>
+    </h4>
+
+    @if (Model.TripsItems != null && Model.TripsItems.Any())
+    {
+        <ul class="list-group">
+            @foreach (var tripItem in Model.TripsItems)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        @if (ViewBag.IsParticipant == true)
+                        {
+                            <form asp-controller="Trips" asp-action="ToggleItemReady" method="post" class="d-inline">
+                                <input type="hidden" name="tripId" value="@tripItem.TripId" />
+                                <input type="hidden" name="itemId" value="@tripItem.ItemId" />
+                                <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent" title="Toggle ready">
+                                    <i class="bi @(tripItem.IsReady ? "bi-check-square-fill text-success" : "bi-square text-secondary") fs-5"></i>
+                                </button>
+                            </form>
+                        }
+                        <span class="@(tripItem.IsReady? "text-decoration-line-through text-muted": "")">
+                            @tripItem.Item?.Name
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+
+                        @if (tripItem.IsReady)
+                        {
+                            <span class="badge bg-success">
+                                Ready @(tripItem.UserReady != null ? $"by {tripItem.UserReady.UserName}" : "")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                Pending
+                            </span>
+                        }
+
+                        @if (isOrganizer || ViewBag.IsAdmin == true)
+                        {
+                            <form asp-controller="Trips" asp-action="DeleteItem" method="post" class="d-inline" onsubmit="return confirm('Remove this item from the trip?');">
+                                <input type="hidden" name="tripId" value="@tripItem.TripId" />
+                                <input type="hidden" name="itemId" value="@tripItem.ItemId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete item">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="text-muted">No items added to this trip yet.</p>
+    }
+
+    @if (ViewBag.IsParticipant == true)   
+    {    
+            <form asp-controller="Trips" asp-action="AddItem" method="post" class="d-flex gap-2 mt-3">
+            <input type="hidden" name="tripId" value="@Model.Id" />
+
+            <input type="text"
+                   name="itemName"
+                   list="items-list"
+                   class="form-control"
+                   placeholder="Select or type a new item..."
+                   autocomplete="off"
+                   required />
+
+            <datalist id="items-list">
+                @if (ViewBag.Items != null)
+                    {
+                        foreach (var item in ViewBag.Items)
+                        {
+                            <option value="@item.Name"></option>
+                        }
+                    }
+            </datalist>
+
+                <button type="submit" class="btn btn-primary">Add item</button>
+            </form>
+    }
 
     @if ((ViewBag.ShowButtons == true && Model.OrganizerId == ViewBag.CurrentUser)
         || ViewBag.IsAdmin == true)
