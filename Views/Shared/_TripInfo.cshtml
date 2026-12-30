@@ -6,27 +6,59 @@
 @{
     var isOrganizer = UserManager.GetUserId(User) == Model.OrganizerId;
     bool truncate = ViewBag.TruncateDescription == true;
+    var participantsCount = Model.UsersTrips?.Count ?? 0;
 }
 
-<div class="card-body mt-1">
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white h-100">
 
-    <h3 class="card-title alert-success py-3 px-3 rounded-2">@Model.Title</h3>
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 px-3">
+        <span class="fw-semibold small text-truncate me-2">
+            <i class="bi bi-compass me-2 text-primary"></i>@Model.Title
+        </span>
+    </div>
 
-    <div class="card-text @(truncate ? "truncate" : "")">@Model.Description</div>
+    <div class="card-body p-3 p-md-4 d-flex flex-column">
 
-    <div class="d-flex justify-content-between flex-row mt-5">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3 pb-3 border-bottom">
 
-        <div><i class="bi bi-calendar-check"></i> @Model.StartDate</div>
+            <div class="small text-muted">
 
-        <div><i class="bi bi-calendar-check-fill"></i> @Model.EndDate</div>
+                <div class="mb-1">
+                    <i class="bi bi-calendar-event me-1 text-primary"></i>
 
-        <div><i class="bi bi-geo-alt"></i> @Model.Destination</div>
+                    @Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")
+                </div>
 
-        @* TO DO: Link to organizer profile *@
-        <div><i class="bi bi-person"></i> @(isOrganizer ? "Me" : Model.Organizer?.UserName) </div>
+                <div>
+                    <i class="bi bi-people me-1 text-primary"></i>
+                    
+                    @participantsCount @(participantsCount == 1 ? "traveler" : "travelers")
+                    
+                    <span class="mx-1">&bull;</span>
+                    
+                    <a asp-controller="Users" asp-action="Profile" asp-route-id="@Model.OrganizerId" class="text-decoration-none text-muted fw-semibold">
+                        <i class="bi bi-person me-1"></i>@(isOrganizer ? "Me" : Model.Organizer?.UserName)
+                    </a>
+                </div>
+            
+            </div>
 
-        <div><i class="bi bi-people"></i> @(Model.UsersTrips?.Count ?? 0) </div>
-       
+            <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 rounded-pill flex-shrink-0">
+            
+                <i class="bi bi-geo-alt-fill me-1"></i>@Model.Destination
+           
+            </span>
+
+        </div>
+
+        <div class="pb-3 border-bottom">
+        
+            <p class="card-text text-secondary small mb-0 @(truncate ? "truncate" : "")">
+                @Model.Description
+            </p>
+        
+        </div>
+        
     </div>
 
 </div>

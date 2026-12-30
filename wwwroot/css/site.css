@@ -142,12 +142,21 @@ body {
     }
 
 .examples-thinking-img {
-    width: 100%;
-    max-height: 460px;
+    width: auto;
+    max-width: 100%;
+    max-height: 400px;
     object-fit: contain;
-    transform: scale(1.30);
+    transform: scale(1.25);
     transform-origin: bottom center;
     object-position: bottom center;
+}
+
+@media (max-width: 1200px) {
+    .examples-thinking-img {
+        max-width: 260;
+        max-height: 260;
+        transform: none;
+    }
 }
 
 .avatar-circle {
@@ -161,10 +170,37 @@ body {
     font-size: 0.85rem;
 }
 
+#reviewsCarousel .carousel-control-prev,
+#reviewsCarousel .carousel-control-next {
+    width: 3rem;
+    opacity: 0.85;
+}
+
+#reviewsCarousel .carousel-control-prev {
+    left: -3.5rem;
+}
+
+#reviewsCarousel .carousel-control-next {
+    right: -3.5rem;
+}
+
+    #reviewsCarousel .carousel-control-prev:hover,
+    #reviewsCarousel .carousel-control-next:hover {
+        opacity: 1;
+    }
+
+@media (max-width: 1200px) {
+    #reviewsCarousel .carousel-control-prev,
+    #reviewsCarousel .carousel-control-next {
+        display: none;
+    }
+}
+
 .truncate {
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
+    padding-bottom: 0;
 }
