@@ -57,6 +57,26 @@ public class FileService : IFileService
             Url = $"/{_options.UploadFolder}/{subfolder}/{uniqueName}",
             OriginalName = Path.GetFileName(file.FileName)
         };
+
+
+    }
+
+    public void DeleteFile(string relativeUrl)
+    {
+        if (string.IsNullOrWhiteSpace(relativeUrl)) return;
+
+        // Securitate: acceptăm doar căi din folderul de uploads
+        var prefix = $"/{_options.UploadFolder}/";
+        if (!relativeUrl.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return;
+
+        var relativePath = relativeUrl[prefix.Length..];
+        if (relativePath.Contains("..")) return; // blochează path traversal
+
+        var fullPath = Path.Combine(_env.WebRootPath, _options.UploadFolder,
+            relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        if (File.Exists(fullPath))
+            File.Delete(fullPath);
     }
 
     private static FileUploadResult Fail(string error) =>

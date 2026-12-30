@@ -10,6 +10,8 @@ using TripPlanner.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+
 // Add services to the container.
 
 // Obtain connection string
@@ -90,7 +92,7 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseStaticFiles();
+//app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
