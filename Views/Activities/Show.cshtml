@@ -23,9 +23,13 @@
             –
             @Model.EndDate.ToString("dd.MM.yyyy HH:mm")
         </p>
+        
 
         @if (ViewBag.IsOrganizer == true)
         {
+            <a asp-controller="Activities" asp-action="Assign" asp-route-id="@Model.Id"
+               class="btn btn-outline-secondary btn-sm">Assign</a>
+
             <div class="mt-3 d-flex gap-2">
                 <a asp-controller="Activities"
                    asp-action="Edit"
@@ -68,6 +72,19 @@
             }
         }
 
+        @if (ViewBag.CanChangeStatus == true)
+        {
+            <form method="post" asp-controller="Activities" asp-action="ChangeStatus"
+                  asp-route-id="@Model.Id" class="d-flex gap-2 mb-3">
+                <select name="status" class="form-select form-select-sm w-auto">
+                    @foreach (var s in Enum.GetValues<ActivityStatus>())
+                    {
+                        <option value="@s" selected="@(s == Model.Status)">@s</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Update status</button>
+            </form>
+        }
       
 
         <a asp-controller="Trips"

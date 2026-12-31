@@ -296,8 +296,8 @@ namespace TripPlanner.Controllers
 
             // Remove the user from the assigned activities
             List<UserActivity>? userActivities = await _db.UserActivities
-                                                    .Where(ua => ua.UserId == userId)
-                                                    .ToListAsync();
+                                                    .Where(ua => ua.UserId == userId) //&& ua.Activity.TripId == id)
+                                                    .ToListAsync();// am adugat asta pt ca  mi se stergeau membri din alte activitati
             _db.UserActivities.RemoveRange(userActivities);
 
             // Remove the user from the member list.

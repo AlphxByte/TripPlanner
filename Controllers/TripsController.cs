@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
+using TripPlanner.Services;
 
 namespace TripPlanner.Controllers
 {
@@ -26,10 +27,14 @@ namespace TripPlanner.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<User> _userManager;
 
-        public TripsController(ApplicationDbContext context, UserManager<User> userManager)
+        private readonly IFileService _fileService;
+
+        public TripsController(ApplicationDbContext context, UserManager<User> userManager, IFileService fileService)
         {
             _db = context;
             _userManager = userManager;
+            _fileService = fileService;
+
         }
 
         [HttpGet]
@@ -126,6 +131,13 @@ namespace TripPlanner.Controllers
             {
                 return NotFound();
             }
+            /// Trebuie sa nu poata vedea detalile din calatorie, dar sa stie ca exista o calatorie
+            if (!IsTripOrganizer(trip) && !User.IsInRole("Admin") && !await IsTripMember(trip))
+            {
+                TempData["message"] = "You haven't been added to this trip.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
 
             ViewBag.Trip = trip;
 
@@ -137,6 +149,11 @@ namespace TripPlanner.Controllers
             ViewBag.IsOrganizer = IsTripOrganizer(trip);
 
             SetAccessRights();
+
+            ViewBag.LastSummary = await _db.TripSummaries
+                .Where(s => s.TripId == trip.Id)
+                .OrderByDescending(s => s.CreatedAt)
+                .FirstOrDefaultAsync();
 
             if (TempData.ContainsKey("message"))
             {
@@ -260,8 +277,20 @@ namespace TripPlanner.Controllers
                 return RedirectToAction("Index");
             }
 
+            // in momentul in care sterg un tip raman fisiere media in uploads
+            var fileUrls = await _db.Activities
+                .Where(a => a.TripId == id)
+                .SelectMany(a => a.Media)
+                .Select(m => m.Url)
+                .ToListAsync();
+
             _db.Trips.Remove(trip);
             await _db.SaveChangesAsync();
+
+            foreach (var url in fileUrls)
+                _fileService.DeleteFile(url);
+            
+            
             TempData["message"] = "Trip has been successfully deleted.";
             TempData["messageType"] = "alert-success";
             return RedirectToAction("Index");
@@ -475,6 +504,50 @@ namespace TripPlanner.Controllers
             ViewBag.IsAdmin = User.IsInRole("Admin");
 
             ViewBag.ShowParticipantsButton = IsTripMember(trip).Result || User.IsInRole("Admin");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GenerateSummary(int id, [FromServices] IAiSummaryService ai)
+        {
+            var trip = await _db.Trips.Include(t => t.Activities)
+                                     .FirstOrDefaultAsync(t => t.Id == id);
+            if (trip == null) return NotFound();
+
+            if (trip.OrganizerId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
+                return Forbid();
+
+            var prompt = SummaryPromptBuilder.Build(trip);
+
+            var last = await _db.TripSummaries
+                .Where(s => s.TripId == trip.Id)
+                .OrderByDescending(s => s.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            if (!trip.Activities.Any() || last?.SourcePrompt == prompt)
+            {
+                TempData["SummaryInfo"] = "There are no recent updates for this trip.";
+                return RedirectToAction("Show", new { id });
+            }
+
+            var result = await ai.GenerateSummaryAsync(prompt);
+
+            if (result.Success)
+            {
+                _db.TripSummaries.Add(new TripSummary
+                {
+                    TripId = trip.Id,
+                    Content = result.Summary,
+                    SourcePrompt = prompt,
+                    CreatedAt = DateTime.Now
+                });
+                await _db.SaveChangesAsync();
+            }
+            else
+            {
+                TempData["SummaryError"] = "The summary could not be generated. Please try again.";
+            }
+
+            return RedirectToAction("Show", new { id });
         }
     }
 }
