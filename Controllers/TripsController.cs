@@ -27,10 +27,14 @@ namespace TripPlanner.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<User> _userManager;
 
-        public TripsController(ApplicationDbContext context, UserManager<User> userManager)
+        private readonly IFileService _fileService;
+
+        public TripsController(ApplicationDbContext context, UserManager<User> userManager, IFileService fileService)
         {
             _db = context;
             _userManager = userManager;
+            _fileService = fileService;
+
         }
 
         [HttpGet]
@@ -126,6 +130,13 @@ namespace TripPlanner.Controllers
             if (trip == null)
             {
                 return NotFound();
+            }
+            /// Trebuie sa nu poata vedea detalile din calatorie, dar sa stie ca exista o calatorie
+            if (!IsTripOrganizer(trip) && !User.IsInRole("Admin") && !await IsTripMember(trip))
+            {
+                TempData["message"] = "You haven't been added to this trip.";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Index");
             }
 
             ViewBag.Trip = trip;
@@ -266,8 +277,20 @@ namespace TripPlanner.Controllers
                 return RedirectToAction("Index");
             }
 
+            // in momentul in care sterg un tip raman fisiere media in uploads
+            var fileUrls = await _db.Activities
+                .Where(a => a.TripId == id)
+                .SelectMany(a => a.Media)
+                .Select(m => m.Url)
+                .ToListAsync();
+
             _db.Trips.Remove(trip);
             await _db.SaveChangesAsync();
+
+            foreach (var url in fileUrls)
+                _fileService.DeleteFile(url);
+            
+            
             TempData["message"] = "Trip has been successfully deleted.";
             TempData["messageType"] = "alert-success";
             return RedirectToAction("Index");

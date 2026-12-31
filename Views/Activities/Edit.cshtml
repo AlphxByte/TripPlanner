@@ -74,4 +74,37 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.querySelector('form[enctype]');
+            const inputs = [...form.querySelectorAll('input[type="file"]')];
+            const mb = 1024 * 1024;
+
+            function checkFiles() {
+                const total = inputs.flatMap(i => [...i.files])
+                    .reduce((sum, f) => sum + f.size, 0);
+                let valid = true;
+
+                inputs.forEach(input => {
+                    const span = form.querySelector(`[data-valmsg-for="${input.name}"]`);
+                    let message = '';
+
+                    if ([...input.files].some(f => f.size > 10 * mb))
+                        message = 'Each file can be up to 10 MB.';
+                    else if (input.files.length && total > 24 * mb)
+                        message = 'All files together can be up to 24 MB.';
+
+                    span.textContent = message;
+                    if (message) valid = false;
+                });
+
+                return valid;
+            }
+
+            inputs.forEach(i => i.addEventListener('change', checkFiles));
+            form.addEventListener('submit', e => {
+                if (!checkFiles()) e.preventDefault();
+            });
+        })();
+    </script>
 }
